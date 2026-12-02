@@ -107,7 +107,7 @@ func build() -> void:
 		})
 		if last.exit:
 			door = last.position + last.exit.position
-	var back := last.position.z + _deepest_z(last)
+	var back := last.position.z + deepest_z(last)
 	if FRONT_DOOR.z - back > DEPTH + 0.01:
 		push_warning("MuseumLayout: the rooms reach %.1f m deep; the building only has %.0f m." % [FRONT_DOOR.z - back, DEPTH])
 
@@ -165,7 +165,7 @@ func _depth_of(path: String) -> float:
 	if not _depths.has(path):
 		var room := (load(path) as PackedScene).instantiate() as Node3D
 		var entry_z := (room.get_node(^"Entry") as Node3D).position.z
-		_depths[path] = entry_z - _deepest_z(room)
+		_depths[path] = entry_z - deepest_z(room)
 		room.free()
 	return _depths[path]
 
@@ -240,7 +240,7 @@ func get_artifact_spot() -> Marker3D:
 
 
 ## How far back the room's last wall reaches, in its own z (the vault has no Exit to measure by).
-func _deepest_z(room: Node3D) -> float:
+static func deepest_z(room: Node3D) -> float:
 	var exit := room.get_node_or_null(^"Exit") as Node3D
 	if exit:
 		return exit.position.z

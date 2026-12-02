@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/jammer_pickup.gd" id="1_script"]
 [ext_resource type="PackedScene" path="res://scenes/signal_jammer_model.tscn" id="2_model"]
+[ext_resource type="Script" path="res://scripts/item_hint.gd" id="hint_script"]
 
 [sub_resource type="BoxShape3D" id="Shape_pickup"]
 size = Vector3(0.16, 0.2, 0.12)
@@ -37,3 +38,9 @@ shape = SubResource("Shape_pickup")
 
 [node name="MultiplayerSynchronizer" type="MultiplayerSynchronizer" parent="."]
 replication_config = SubResource("Sync_pickup")
+
+[node name="Hint" type="Node3D" parent="."]
+script = ExtResource("hint_script")
+title = "Signal Jammer"
+text = "E: pick up.  Q or left click: shuts off nearby laser grids for 6 s.  2 charges."
+height = 0.45
