@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bytsbbdfik47d"
-path="res://.godot/imported/player_player_accent_albedo.png-0cb6a0ebcfac9332ef950b4e7e93e99a.ctex"
+path.s3tc="res://.godot/imported/player_player_accent_albedo.png-0cb6a0ebcfac9332ef950b4e7e93e99a.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "b7a693dcc45faf02a24c908cfa519f2a"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/characters/player_player_accent_albedo.png"
-dest_files=["res://.godot/imported/player_player_accent_albedo.png-0cb6a0ebcfac9332ef950b4e7e93e99a.ctex"]
+dest_files=["res://.godot/imported/player_player_accent_albedo.png-0cb6a0ebcfac9332ef950b4e7e93e99a.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -40,4 +41,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0
