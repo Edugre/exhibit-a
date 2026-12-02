@@ -30,6 +30,13 @@ const DETECT_TIME := 0.6          # seconds of continuous sight before a chase s
 const LOSE_SIGHT_TIME := 2.0      # seconds out of sight before the guard gives up
 const CATCH_DISTANCE := 1.2
 const CATCH_HEIGHT := 2.0         # she can pull someone down off a crate, not off a terrace
+## A patrol point counts as reachable if a path ends this close to it (markers sit on the floor, the
+## navmesh a little above it and away from walls).
+const REACH_SLACK := 1.0
+## If she's trying to walk but has moved less than STUCK_DISTANCE in STUCK_TIME, she's caught on
+## something: she gives up on that point instead of pushing into it for the rest of the run.
+const STUCK_TIME := 1.5
+const STUCK_DISTANCE := 0.3
 const PATROL_PAUSE := 1.0
 const LOOK_AROUND_TIME := 3.0
 const LOOK_AROUND_SPEED := 1.5    # radians per second while searching
@@ -75,6 +82,8 @@ var _lost_sight_timer := 0.0
 var _start_transform: Transform3D
 ## False until her room's navmesh is on the server, so she doesn't ask for paths over nothing.
 var _nav_ready := true
+var _stuck_timer := 0.0
+var _stuck_from := Vector3.ZERO
 
 
 func _ready() -> void:
@@ -159,15 +168,45 @@ func _patrol(delta: float) -> void:
 		_wait_timer += delta
 		if _wait_timer >= PATROL_PAUSE:
 			_wait_timer = 0.0
-			_waypoint_index = (_waypoint_index + 1) % _waypoints.size()
-			agent.target_position = _waypoints[_waypoint_index]
+			_next_reachable_waypoint()
 		return
 	_move_along_path(PATROL_SPEED, delta)
+	if _is_stuck(delta):
+		_next_reachable_waypoint()
+
+
+## Moves on to the next patrol point she can walk to. A shut gate cuts the librarian's route (its doorway
+## link is off), so the points behind it are skipped until it opens, and she turns back at the gate.
+func _next_reachable_waypoint() -> void:
+	for i in _waypoints.size():
+		_waypoint_index = (_waypoint_index + 1) % _waypoints.size()
+		if _can_reach(_waypoints[_waypoint_index]):
+			break
+	agent.target_position = _waypoints[_waypoint_index]
+
+
+func _can_reach(point: Vector3) -> bool:
+	var path := NavigationServer3D.map_get_path(agent.get_navigation_map(), global_position, point, true)
+	return not path.is_empty() and path[path.size() - 1].distance_to(point) <= REACH_SLACK
+
+
+## Host: true once she has been trying to walk for STUCK_TIME without getting anywhere. Resets itself.
+func _is_stuck(delta: float) -> bool:
+	if _stuck_timer == 0.0:
+		_stuck_from = global_position
+	_stuck_timer += delta
+	if _stuck_timer < STUCK_TIME:
+		return false
+	var moved := Vector2(global_position.x - _stuck_from.x, global_position.z - _stuck_from.z).length()
+	_stuck_timer = 0.0
+	return moved < STUCK_DISTANCE
 
 
 func _investigate(delta: float) -> void:
 	if not agent.is_navigation_finished():
 		_move_along_path(INVESTIGATE_SPEED, delta)
+		if _is_stuck(delta):
+			agent.target_position = global_position  # as close as she can get: look around from here
 		return
 	_stop(delta)
 	rotate_y(LOOK_AROUND_SPEED * delta)
@@ -217,6 +256,7 @@ func _start_chase(player: Node3D) -> void:
 func _investigate_at(at: Vector3) -> void:
 	state = State.INVESTIGATE
 	_wait_timer = 0.0
+	_stuck_timer = 0.0
 	agent.target_position = at
 	alerted = false
 	GameState.set_alert(false)
@@ -225,8 +265,12 @@ func _investigate_at(at: Vector3) -> void:
 func _return_to_patrol() -> void:
 	state = State.PATROL
 	_wait_timer = 0.0
+	_stuck_timer = 0.0
 	if not _waypoints.is_empty():
-		agent.target_position = _waypoints[_waypoint_index]
+		if _can_reach(_waypoints[_waypoint_index]):
+			agent.target_position = _waypoints[_waypoint_index]
+		else:
+			_next_reachable_waypoint()
 	alerted = false
 	GameState.set_alert(false)
 
@@ -238,6 +282,7 @@ func _on_heist_reset(_respawn_players: bool) -> void:
 	_suspicion = 0.0
 	_target = null
 	_wait_timer = 0.0
+	_stuck_timer = 0.0
 	_waypoint_index = 0
 	state = State.PATROL
 	alerted = false
@@ -318,6 +363,7 @@ func _move_along_path(speed: float, delta: float) -> void:
 
 
 func _stop(delta: float) -> void:
+	_stuck_timer = 0.0  # standing still on purpose isn't being stuck
 	velocity.x = 0.0
 	velocity.z = 0.0
 	_apply_gravity(delta)

@@ -225,3 +225,4 @@ func teleport(to: Vector3) -> void:
 	velocity = Vector3.ZERO
 	rotation.y = 0.0
 	head.rotation.x = 0.0
+	selected_slot = 0  # a new run starts with an empty hotbar and the first slot picked

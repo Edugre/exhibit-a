@@ -138,6 +138,7 @@ func _remove_player(peer_id: int) -> void:
 func _on_heist_reset(respawn_players: bool) -> void:
 	if not respawn_players:
 		return
+	Carryable.release_all(get_tree())  # empty hotbars for the new run (HW4 feedback)
 	var index := 0
 	for player in players_root.get_children():
 		var spot: Vector3 = spawn_points[index % spawn_points.size()].global_position
