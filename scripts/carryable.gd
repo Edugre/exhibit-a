@@ -83,6 +83,17 @@ static func free_slot(tree: SceneTree, peer_id: int) -> int:
 
 # --- Host only -------------------------------------------------------------------
 
+## Restart: nobody carries anything into a new run. Each kind also puts itself back on its start spot
+## (and the ones in rooms are rebuilt), but this makes sure none is left in a hotbar, whatever its kind.
+## holder_id is synced, so the client's hotbars empty too.
+static func release_all(tree: SceneTree) -> void:
+	if not tree.get_multiplayer().is_server():
+		return
+	for item: Carryable in tree.get_nodes_in_group("carryables"):
+		if item.holder_id != 0:
+			item.holder_id = 0
+			item.freeze = false
+
 ## Puts it in the player's first free slot. False if it's already held or their hotbar is full.
 func take(peer_id: int) -> bool:
 	if not multiplayer.is_server() or holder_id != 0:

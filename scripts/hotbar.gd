@@ -30,7 +30,7 @@ const INK := Color(0.96, 0.92, 0.84)
 var _root: Control
 var _name_label: Label
 var _hint_label: Label
-var _cells: Array[Dictionary] = []  # per slot: panel, spin, holder, camera, count, item
+var _cells: Array[Dictionary] = []  # per slot: panel, spin, holder, camera, count, item_id (the icon shown)
 var _known := {}  # instance ids of what we held last frame, to notice a new pickup
 var _style_idle: StyleBoxFlat
 var _style_picked: StyleBoxFlat
@@ -244,7 +244,7 @@ func _make_cell(index: int) -> Control:
 	count.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 	panel.add_child(count)
 
-	_cells.append({"panel": panel, "spin": spin, "holder": holder, "camera": camera, "count": count, "item": null})
+	_cells.append({"panel": panel, "spin": spin, "holder": holder, "camera": camera, "count": count, "item_id": 0})
 	return panel
 
 
@@ -255,7 +255,10 @@ func _refresh_ui() -> void:
 	for index in SLOTS:
 		var cell := _cells[index]
 		var item := Carryable.in_slot(get_tree(), me, index)
-		if item != cell.item:
+		# Compared by instance id: a restart frees the old run's items, and in Godot a freed object
+		# equals null, so `item != cell.item` would keep a gone item's icon in the bar for good.
+		var item_id := item.get_instance_id() if item else 0
+		if item_id != cell.item_id:
 			_set_icon(cell, item)
 		var picked: bool = index == player.selected_slot
 		(cell.panel as PanelContainer).add_theme_stylebox_override("panel", _style_picked if picked else _style_idle)
@@ -280,7 +283,7 @@ func _refresh_ui() -> void:
 
 
 func _set_icon(cell: Dictionary, item: Carryable) -> void:
-	cell.item = item
+	cell.item_id = item.get_instance_id() if item else 0
 	var holder := cell.holder as Node3D
 	for child in holder.get_children():
 		child.queue_free()

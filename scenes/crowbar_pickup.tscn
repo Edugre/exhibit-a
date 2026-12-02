@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/crowbar.gd" id="1_script"]
 [ext_resource type="PackedScene" path="res://assets/loot/crowbar.gltf" id="2_model"]
+[ext_resource type="Script" path="res://scripts/item_hint.gd" id="hint_script"]
 
 [sub_resource type="BoxShape3D" id="Shape_pickup"]
 size = Vector3(0.7, 0.14, 0.1)
@@ -35,3 +36,9 @@ shape = SubResource("Shape_pickup")
 
 [node name="MultiplayerSynchronizer" type="MultiplayerSynchronizer" parent="."]
 replication_config = SubResource("Sync_pickup")
+
+[node name="Hint" type="Node3D" parent="."]
+script = ExtResource("hint_script")
+title = "Crowbar"
+text = "E: pick up.  Left click a display case to pry it open and pocket the loot.  Loud: the librarian comes running."
+height = 0.5

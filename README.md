@@ -175,6 +175,7 @@ The game picks Low, Medium or High for each computer and steps down by itself if
    - RandomNumberGenerator with a seed (the random source for the room shuffle, so a run can be replayed from its seed)
    - Spatial shaders (the interior's world-space parquet, marble, plaster and carved cornice, so they work on plain CSG boxes; the laser beams, drawn as added light with a flicker; the Security Office's CCTV screens, cutting between cameras through static)
    - Material overlays with a multiplying blend (the Sculpture Hall statues' grime, laid over the same marble players turn into), and alpha-scissor, two-sided materials with backlight (Icarus's feathers)
+   - Label3D (the pop-up hints over the jammer, crowbar, Heel and the Twin Archives plates)
 
 ### Systems we wrote
 - Heist timer, outcome and synchronized restart. The timer is 180 s plus 30 s for each pool room in the run, set by the host when the heist starts (scripts/game_state.gd)
@@ -193,6 +194,7 @@ The game picks Low, Medium or High for each computer and steps down by itself if
 - Loot and scoring: pocketing adds to one shared haul, which only counts on a win; half of each room's loot spots, rounded up, filled by our Fisher–Yates on the run's seed; a case breaks only for a crowbar in its holder's hand within 2.6 m, makes a 10 m noise and brings the librarian from anywhere (scripts/loot.gd, scripts/loot_plan.gd, scripts/display_case.gd, scripts/crowbar.gd, scripts/hotbar.gd, scripts/game_state.gd)
 - How many guards a run gets: at most one night staff per room, one staff for every two rooms behind the lobby (rounded up), the vault gallery's first, the rest drawn from the run's seed with our Fisher–Yates; the host decides and sends each room's staff with the room, so the client builds the same ones (scripts/guard_budget.gd, scripts/museum_layout.gd)
 - Hotbar: four slots the host fills in pickup order (first free slot, refused when full), the in-hand slot chosen by its owner and synced, and the host checking the holder before any throw or drop (scripts/carryable.gd, scripts/hotbar.gd)
+- Pop-up hints (HW #5): a hint over the jammer, the crowbar, the Heel and each Twin Archives plate says where it is and what it does. Each peer shows it the first time its own player walks into that room, through the furniture, then fades it out; picking the item up removes it. It's on-screen help only, so nothing is sent over the network (scripts/item_hint.gd, contains_point in scripts/room.gd)
 - HUD and end screen (scripts/hud.gd), and the library card it fills in (scripts/library_card.gd)
 - Pigeons as an alarm: a scared flock calls the guard (scripts/pigeon_noise.gd). The host runs the flock and tells the client, so both players see the same birds (scripts/exterior_pigeons.gd)
 - Passing for a statue on the plinths outside (scripts/player.gd, scripts/guard.gd)

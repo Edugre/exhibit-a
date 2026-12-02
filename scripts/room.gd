@@ -29,6 +29,11 @@ const WALL_HEIGHT := 4.0
 const WALL_THICKNESS := 0.5
 ## Must match cell_height in the template's NavigationMesh.
 const NAV_CELL_HEIGHT := 0.1
+## A RoomGate this close to a room's Entry stands in that room's doorway (the previous room's ExitGate
+## sits 0.25 m inside its Exit). While it's shut, the room's EntryLink is off.
+const GATE_REACH := 1.0
+## Half the widest room (the vault's gallery is 16 m across), for contains_point.
+const MAX_HALF_WIDTH := 8.0
 
 ## Gadget targets (task C2 and later) join this group and implement a host-only
 ## `jam(seconds: float) -> void`. The gadget finds them through the group.
@@ -40,10 +45,12 @@ const JAMMABLE_GROUP := &"jammable"
 @onready var entry: Marker3D = $Entry
 @onready var exit: Marker3D = get_node_or_null(^"Exit")
 @onready var nav_region: NavigationRegion3D = $NavigationRegion3D
+@onready var entry_link: NavigationLink3D = get_node_or_null(^"EntryLink")
 
 
 func _ready() -> void:
 	add_to_group("rooms")
+	_match_gate_at_entry()
 	if not bake_on_ready:
 		return
 	if not multiplayer.is_server():
@@ -116,6 +123,30 @@ func _csg_built() -> bool:
 			if shape == null or shape.get_faces().is_empty():
 				return false
 	return true
+
+
+## Gates are outside the navmesh, and the EntryLink runs straight through the previous room's ExitGate.
+## So a shut gate turns the link off: guards then can't plan a path through it, and don't walk into it
+## and stand there (the librarian used to wait at the Twin Archives gate until the plates were solved).
+## Rooms are spawned front to back, so the gate before this one already exists; later changes come
+## from RoomGate._apply. Runs on every peer; only the host's guards use it.
+func _match_gate_at_entry() -> void:
+	for gate: RoomGate in get_tree().get_nodes_in_group("room_gates"):
+		if gate.is_current() and gate.stands_at(entry.global_position):
+			set_entry_open(gate.is_open)
+			return
+
+
+func set_entry_open(open: bool) -> void:
+	if entry_link:
+		entry_link.enabled = open
+
+
+## True if `point` (world space) is in this room: between its Entry and its Exit (or its back wall, for
+## the vault). Rooms run one after another along -Z and are never rotated, so the depth decides it.
+func contains_point(point: Vector3) -> bool:
+	var local := to_local(point)
+	return local.z <= entry.position.z and local.z >= MuseumLayout.deepest_z(self) and absf(local.x) <= MAX_HALF_WIDTH
 
 
 ## Moves the room so its Entry sits on `point` (the previous room's Exit, in world space).
