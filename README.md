@@ -134,6 +134,7 @@ The game picks Low, Medium or High for each computer and steps down by itself if
 
 ### Godot-provided systems
    - High-level multiplayer (ENetMultiplayerPeer, RPCs)
+   - The IP singleton's `get_local_addresses()` (the host's waiting screen shows the address a partner on another computer joins; we pick the local-network ones)
    - MultiplayerSpawner / MultiplayerSynchronizer (player spawning and position/rotation sync; the HW #4 rooms are spawned the same way, so a late joiner and a restart get the host's rooms)
    - CharacterBody3D physics and CSG geometry
    - NavigationRegion3D and NavigationAgent3D (navigation mesh baking and the guard's pathfinding)

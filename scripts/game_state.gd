@@ -16,6 +16,9 @@ enum ArtifactState { LOCKED, AVAILABLE, CARRIED, DROPPED, DELIVERED }
 const BASE_DURATION := 180.0  # seconds; set to ~20 temporarily to test the timeout
 const TIME_PER_ROOM := 30.0
 const TIME_UP_REASON := "Time's up. The museum opened."
+## In a catch's end reason, stands for whoever was caught. Each peer reads it as "you" or "your partner"
+## (end_text), so one reason, sent once, reads right on both screens.
+const CAUGHT_WHO := "{who}"
 const TIME_SYNC_INTERVAL := 0.5
 
 var phase: Phase = Phase.LOBBY
@@ -29,6 +32,8 @@ var guard_alerted := false
 ## The team's haul (stretch goal: scoring): dollars of loot pocketed this heist, by either player. It only
 ## counts if they get away with the book; the end card says what happened to it. Synced.
 var loot_total := 0
+## The peer a guard caught, for the end card. Synced. 0 when nobody was caught.
+var caught_peer := 0
 
 var _time_sync := 0.0
 
@@ -58,8 +63,17 @@ func start_heist(respawn_players := false) -> void:
 		return
 	_apply_state.rpc(Phase.PLAYING, heist_duration, "", ArtifactState.LOCKED, 0, false)
 	_set_loot.rpc(0)
+	_set_caught.rpc(0)
 	heist_reset.emit(respawn_players)  # on a restart the museum builds the new run here
 	_set_duration.rpc(_duration_for_run())
+
+
+## A guard caught `peer_id`. `reason` says who and where, with CAUGHT_WHO for the player.
+func catch(peer_id: int, reason: String) -> void:
+	if not multiplayer.is_server() or phase != Phase.PLAYING:
+		return
+	_set_caught.rpc(peer_id)  # sent first, on the same reliable channel, so the end card has it
+	end_heist(false, reason)
 
 
 func end_heist(won: bool, reason: String) -> void:
@@ -106,6 +120,12 @@ func add_loot(value: int) -> void:
 
 # --- Any peer ---------------------------------------------------------------
 
+## The end reason as this peer should read it: a catch says "you" or "your partner".
+func end_text() -> String:
+	var who := "you" if caught_peer == multiplayer.get_unique_id() else "your partner"
+	return end_reason.replace(CAUGHT_WHO, who)
+
+
 func request_restart() -> void:
 	_request_restart.rpc_id(1)
 
@@ -139,6 +159,11 @@ func _set_loot(total: int) -> void:
 	loot_total = total
 
 
+@rpc("authority", "call_local", "reliable")
+func _set_caught(peer_id: int) -> void:
+	caught_peer = peer_id
+
+
 ## Host only. How long this run gets: the base time plus time for each pool room the museum built.
 func _duration_for_run() -> float:
 	var museum := get_tree().get_first_node_in_group("museum") as MuseumLayout
@@ -167,6 +192,7 @@ func _reset_local() -> void:
 	artifact_holder = 0
 	guard_alerted = false
 	loot_total = 0
+	caught_peer = 0
 	if phase_did_change:
 		phase_changed.emit(phase)
 

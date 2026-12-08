@@ -73,9 +73,7 @@ func _wire_lamp(plate: PressurePlate, spot: SpotLight3D, bulb_name: String, gem:
 		var fade := create_tween().set_parallel()
 		fade.tween_property(spot, "light_energy", LAMP_ENERGY if pressed else 0.0, LAMP_TIME)
 		fade.tween_property(bulb_material, "emission_energy_multiplier", BULB_GLOW if pressed else 0.0, LAMP_TIME)
-		var colour := PressurePlate.PRESSED_COLOR if pressed else PressurePlate.IDLE_COLOR
-		gem_material.albedo_color = colour
-		gem_material.emission = colour
+		PressurePlate.style_gem(gem_material, pressed)  # colour and brightness, like the plate's own gem
 
 	plate.pressed_changed.connect(show_lamp)
 	show_lamp.call(plate.is_pressed)

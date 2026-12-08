@@ -21,6 +21,7 @@ const PLAYER_SCENE := preload("res://scenes/player.tscn")
 func _ready() -> void:
 	player_spawner.spawn_function = _create_player
 	_add_menu_card()
+	_add_quit_button()
 	host_button.pressed.connect(_on_host_pressed)
 	join_button.pressed.connect(_on_join_pressed)
 	graphics_option.selected = _graphics().choice + 1  # Auto is -1, so the list runs Auto, Low, Medium, High
@@ -39,6 +40,15 @@ func _add_menu_card() -> void:
 	card.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	card.grow_vertical = Control.GROW_DIRECTION_BOTH
 	menu.visibility_changed.connect(func() -> void: card.visible = menu.visible)
+
+
+## Quit, under the menu's settings: the game can be left without closing the window.
+func _add_quit_button() -> void:
+	var quit := Button.new()
+	quit.text = "Quit"
+	quit.pressed.connect(get_tree().quit)
+	menu.add_child(quit)
+	menu.move_child(quit, status_label.get_index())
 
 
 func _graphics() -> Node:

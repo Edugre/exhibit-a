@@ -229,7 +229,10 @@ func _chase(delta: float, seen: Node3D) -> void:
 	if is_instance_valid(_target) and _within_reach(_target):
 		_stop(delta)
 		state = State.CAUGHT
-		GameState.end_heist(false, "Caught by the guard!")
+		# Short enough for the end card's NOTE row: "Librarian got your partner, Security Office".
+		var who := "Librarian" if is_in_group("boss") else "A guard"
+		var place := RoomCatalog.place_at(get_tree(), _target.global_position)
+		GameState.catch(_target.name.to_int(), "%s got %s, %s" % [who, GameState.CAUGHT_WHO, place])
 		return
 
 	agent.target_position = _last_seen

@@ -9,6 +9,11 @@ signal pressed_changed(pressed: bool)
 const IDLE_COLOR := Color(0.85, 0.2, 0.2)
 const PRESSED_COLOR := Color(0.2, 0.85, 0.3)
 const SINK := 0.03
+## Pressed isn't told by colour alone (red and green are the pair colour-blind players mix up): an idle gem
+## is dim, a pressed one glows and swells.
+const IDLE_GLOW := 0.3
+const PRESSED_GLOW := 6.0
+const PRESSED_GEM_SCALE := 1.8
 
 ## The brass label on the front, naming the statue that's away being cleaned.
 @export var label: Texture2D
@@ -57,10 +62,18 @@ func _on_body_exited(body: Node3D) -> void:
 	is_pressed = _occupants > 0
 
 
+## A plate's gem, or a gem elsewhere that repeats its state (the vault door's): colour and brightness.
+static func style_gem(material: StandardMaterial3D, pressed: bool) -> void:
+	var colour := PRESSED_COLOR if pressed else IDLE_COLOR
+	material.albedo_color = colour
+	material.emission_enabled = true
+	material.emission = colour
+	material.emission_energy_multiplier = PRESSED_GLOW if pressed else IDLE_GLOW
+
+
 func _update_visual() -> void:
 	if not is_node_ready():
 		return
-	var colour := PRESSED_COLOR if is_pressed else IDLE_COLOR
-	_gem_material.albedo_color = colour
-	_gem_material.emission = colour
+	style_gem(_gem_material, is_pressed)
+	gem.scale = Vector3.ONE * (PRESSED_GEM_SCALE if is_pressed else 1.0)
 	cap.position.y = _cap_height - (SINK if is_pressed else 0.0)  # sinks slightly when pressed
