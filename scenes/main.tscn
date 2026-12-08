@@ -109,8 +109,7 @@ text = "Host"
 [node name="JoinButton" type="Button" parent="UI/Menu" unique_id=1513415616]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Join
-"
+text = "Join"
 
 [node name="GraphicsOption" type="OptionButton" parent="UI/Menu"]
 unique_name_in_owner = true

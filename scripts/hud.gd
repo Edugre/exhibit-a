@@ -4,6 +4,15 @@ extends CanvasLayer
 
 const TOAST_SECONDS := 2.2
 const CARD_AT_START := 8.0  # seconds the controls card stays up when a heist begins
+## Time running out is shown by size and motion, not by colour alone: under a minute the timer grows, under
+## 30 s it also pulses, and each mark gets one message over the hotbar.
+const LOW_TIME := 60.0
+const LAST_TIME := 30.0
+const TIME_FONT := 16
+const LOW_TIME_FONT := 24
+const LAST_TIME_FONT := 30
+const LOW_TIME_COLOUR := Color(1.0, 0.78, 0.35)
+const LAST_TIME_COLOUR := Color(1.0, 0.4, 0.3)
 
 @onready var top_bar: Control = %TopBar
 @onready var time_label: Label = %TimeLabel
@@ -24,6 +33,10 @@ var _toast_left := 0.0
 var _card: ControlsCard
 var _card_hint: Label
 var _card_left := 0.0
+var _waiting_text := ""  # the scene's "Waiting for your partner…"
+var _join_hint := ""     # host only: where the partner can join from another computer
+var _join_hint_ready := false
+var _time_warned := INF  # the lowest mark already announced this heist (INF: none yet)
 
 
 func _ready() -> void:
@@ -37,11 +50,14 @@ func _ready() -> void:
 	add_child(_card)
 	_card.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP, Control.PRESET_MODE_MINSIZE, 40)
 	_card.grow_horizontal = Control.GROW_DIRECTION_BOTH  # under the top bar, clear of the hotbar
+	_waiting_text = waiting_label.text
+	waiting_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER  # it's two lines for the host
 	_card_hint = Label.new()
 	_card_hint.text = "Tab: controls"
 	_card_hint.modulate = Color(1, 1, 1, 0.6)
 	top_bar.add_child(_card_hint)
 	restart_button.pressed.connect(GameState.request_restart)
+	_add_quit_button()
 	GameState.phase_changed.connect(_on_phase_changed)
 	_on_phase_changed(GameState.phase)
 
@@ -52,7 +68,10 @@ func _process(_delta: float) -> void:
 		return
 	top_bar.visible = GameState.phase != GameState.Phase.LOBBY and not _watching_getaway
 	waiting_label.visible = GameState.phase == GameState.Phase.LOBBY
+	if waiting_label.visible:
+		waiting_label.text = _waiting_text + _host_join_hint()
 	time_label.text = _format_time(GameState.time_left)
+	_show_time_pressure()
 	artifact_label.text = _artifact_text()
 	_loot_label.text = "Loot: $%s" % Loot.dollars(GameState.loot_total)
 	if _toast_left > 0.0:
@@ -72,11 +91,11 @@ func _on_phase_changed(phase: GameState.Phase) -> void:
 	end_panel.clear()
 	if ended:
 		result_label.text = "HEIST COMPLETE!" if phase == GameState.Phase.WON else "BUSTED"
-		reason_label.text = GameState.end_reason
+		reason_label.text = GameState.end_text()
 		var taken := GameState.heist_duration - GameState.time_left
 		var had_book := GameState.artifact_state == GameState.ArtifactState.CARRIED or GameState.artifact_state == GameState.ArtifactState.DROPPED
 		var out_of_time := GameState.end_reason == GameState.TIME_UP_REASON
-		var reason := GameState.end_reason
+		var reason := GameState.end_text()
 		if phase == GameState.Phase.WON:
 			await _watch_getaway()
 			if GameState.phase != phase:
@@ -90,10 +109,86 @@ func _on_phase_changed(phase: GameState.Phase) -> void:
 	_last_phase = phase
 
 
+## Quit beside Restart on the end card. The other player is told as usual: a client leaving sends the host
+## back to waiting, and the host leaving sends the client back to the menu.
+func _add_quit_button() -> void:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	row.size_flags_vertical = restart_button.size_flags_vertical
+	row.size_flags_horizontal = restart_button.size_flags_horizontal
+	var column := restart_button.get_parent()
+	column.add_child(row)
+	column.move_child(row, restart_button.get_index())
+	restart_button.reparent(row, false)
+	restart_button.size_flags_vertical = Control.SIZE_SHRINK_END
+	var quit := Button.new()
+	quit.text = "Quit"
+	quit.size_flags_vertical = Control.SIZE_SHRINK_END
+	quit.pressed.connect(get_tree().quit)
+	row.add_child(quit)
+
+
 func _watch_getaway() -> void:
 	_watching_getaway = true
 	await get_tree().create_timer(TrojanVan.SCENE_TIME).timeout
 	_watching_getaway = false
+
+
+## For the host while they wait: the address a partner on another computer types into Join. Worked out
+## once, since the host's network doesn't change while they wait.
+func _host_join_hint() -> String:
+	if not multiplayer.is_server():
+		return ""
+	if not _join_hint_ready:
+		_join_hint_ready = true
+		var addresses := lan_addresses()
+		if not addresses.is_empty():
+			_join_hint = "\nOn another computer, join at: %s" % ", ".join(addresses)
+	return _join_hint
+
+
+## This computer's IPv4 addresses on a local network (no loopback or self-assigned ones), private ranges first.
+static func lan_addresses() -> PackedStringArray:
+	var private := PackedStringArray()
+	var other := PackedStringArray()
+	for address in IP.get_local_addresses():
+		if not address.contains(".") or address.begins_with("127.") or address.begins_with("169.254."):
+			continue
+		var parts := address.split(".")
+		var second := parts[1].to_int()
+		if parts[0] == "10" or (parts[0] == "192" and parts[1] == "168") or (parts[0] == "172" and second >= 16 and second <= 31):
+			private.append(address)
+		else:
+			other.append(address)
+	var all := private + other
+	return all.slice(0, 2)
+
+
+func _show_time_pressure() -> void:
+	var left := GameState.time_left
+	var playing := GameState.phase == GameState.Phase.PLAYING
+	if left > LOW_TIME + 1.0:
+		_time_warned = INF  # a new heist: announce the marks again
+	var size := TIME_FONT
+	var colour := Color.WHITE
+	var alpha := 1.0
+	if playing and left <= LAST_TIME:
+		size = LAST_TIME_FONT
+		colour = LAST_TIME_COLOUR
+		alpha = 0.6 + 0.4 * absf(cos(Time.get_ticks_msec() / 1000.0 * PI))  # one pulse a second
+	elif playing and left <= LOW_TIME:
+		size = LOW_TIME_FONT
+		colour = LOW_TIME_COLOUR
+	time_label.add_theme_font_size_override("font_size", size)
+	time_label.add_theme_color_override("font_color", colour)
+	time_label.modulate.a = alpha
+	if not playing:
+		return
+	for mark: float in [LOW_TIME, LAST_TIME]:
+		if left <= mark and mark < _time_warned and left > 0.0:
+			_time_warned = mark
+			var note := "Get the book to the van!" if GameState.artifact_state != GameState.ArtifactState.LOCKED else "The museum opens soon."
+			toast("1 minute left" if mark == LOW_TIME else "30 seconds left", note)
 
 
 func _is_connected() -> bool:

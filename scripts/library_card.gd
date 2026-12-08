@@ -87,7 +87,7 @@ func stamp_card(won: bool, reason: String, seconds_taken: float, had_book: bool,
 		_rows[3].text = "  FINE     %s years and counting" % years
 		var book := "Still on the shelf."
 		if had_book:
-			book = "Back on the shelf by closing." if out_of_time else "Checked out by the guard."
+			book = "Back on the shelf by closing." if out_of_time else "Checked out by the librarian."
 		_rows[4].text = "  BOOK     %s" % book
 	var cash := "$" + Loot.dollars(haul)
 	if haul <= 0:
