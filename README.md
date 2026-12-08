@@ -99,8 +99,10 @@ You have **3 minutes, plus 30 seconds for every room between the lobby and the g
 
 ### The submission zip
 Canvas takes 50 MB at most, and the repository's assets are far bigger, so the zip is built by a script from the
-committed files: `python tools/make_submission.py` (needs Python 3 and Pillow) writes
-`CAP4052_HW4_Goncalvez_Waisman_Serrano.zip`, about 47 MB. Compared with the repository, it:
+committed files: `python tools/make_submission.py --ref hw5-final` (needs Python 3 and Pillow) writes
+`CAP4052_HW5_Goncalvez_Waisman_Serrano.zip`, about 47 MB. It reads every file from the tagged release commit, not
+from the working folder, so the zip is exactly that build; `SUBMISSION_BUILD.txt` inside it names the commit.
+Compared with the repository, it:
 - leaves out the asset source files (`.blend` files and large images under `source/` folders), but keeps the
   Python scripts that generate the assets;
 - leaves out the textures Godot extracts from `.glb` models, which Godot writes again on the first import;

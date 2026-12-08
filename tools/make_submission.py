@@ -1,9 +1,15 @@
-"""Builds the HW #4 submission ZIP under Canvas's 50 MB limit, from the committed files, without touching the repo.
+"""Builds the HW #5 submission ZIP under Canvas's 50 MB limit, from a committed build, without touching the repo.
 
-usage (from the repo root):  python tools/make_submission.py [out.zip] [--max-side 1024]
+usage (from the repo root):  python tools/make_submission.py [out.zip] [--ref hw5-final] [--max-side 1024]
+
+--ref picks the build to package: a tag, branch or commit (default HEAD). Every file is read from that commit,
+not from the working folder, so uncommitted edits (an editor re-import, a local project.godot change) never end
+up in the ZIP, and the ZIP is exactly the build the video, README and report describe. For the final submission
+use the release tag: --ref hw5-final.
 
 What goes in, and what changes on the way (the repository keeps everything at full size):
-  * Every file git tracks at HEAD: the Godot project, scripts, scenes, assets, docs and the asset tools.
+  * Every file git tracks at that commit: the Godot project, scripts, scenes, assets, docs and the asset tools.
+  * SUBMISSION_BUILD.txt at the top: the commit (and its tags) the ZIP was built from.
   * Left out: asset *source* files (.blend and the large images under */source/); the Python tools that
     generate assets stay. The full sources are on GitHub.
   * Left out: textures Godot extracts from a .glb on import ("Extract Textures"). They are copies of images
@@ -31,9 +37,35 @@ NO_RESIZE_DIRS = ("ui/",)
 LIMIT_MB = 50
 
 
-def tracked_files():
-    out = subprocess.run(["git", "ls-files"], capture_output=True, text=True, check=True).stdout
-    return [f for f in out.split("\n") if f]
+def git(*args):
+    return subprocess.run(["git", *args], capture_output=True, text=True, check=True).stdout.strip()
+
+
+def tracked_files(commit):
+    out = subprocess.run(["git", "ls-tree", "-r", "-z", "--name-only", commit], capture_output=True, check=True).stdout
+    return [f.decode("utf8") for f in out.split(b"\0") if f]
+
+
+class CommitReader:
+    """Reads files from one commit through a single `git cat-file --batch` process (fast for ~1000 files)."""
+
+    def __init__(self, commit):
+        self.commit = commit
+        self.proc = subprocess.Popen(["git", "cat-file", "--batch"], stdin=subprocess.PIPE, stdout=subprocess.PIPE)
+
+    def read(self, path):
+        self.proc.stdin.write(f"{self.commit}:{path}\n".encode("utf8"))
+        self.proc.stdin.flush()
+        header = self.proc.stdout.readline().split()
+        if len(header) < 3 or header[1] != b"blob":
+            raise FileNotFoundError(f"{self.commit}:{path}")
+        data = self.proc.stdout.read(int(header[2]))
+        self.proc.stdout.read(1)  # the newline after each object
+        return data
+
+    def close(self):
+        self.proc.stdin.close()
+        self.proc.wait()
 
 
 def glb_parts(data):
@@ -51,8 +83,8 @@ def glb_parts(data):
     return gltf, binary
 
 
-def embedded_image_names(path):
-    gltf, _ = glb_parts(path.read_bytes())
+def embedded_image_names(data):
+    gltf, _ = glb_parts(data)
     return [im.get("name", "") for im in gltf.get("images", [])]
 
 
@@ -123,8 +155,17 @@ def main():
         i = args.index("--max-side")
         max_side = int(args[i + 1])
         del args[i:i + 2]
-    out_path = pathlib.Path(args[0] if args else "CAP4052_HW4_Goncalvez_Waisman_Serrano.zip")
-    files = tracked_files()
+    ref = "HEAD"
+    if "--ref" in args:
+        i = args.index("--ref")
+        ref = args[i + 1]
+        del args[i:i + 2]
+    out_path = pathlib.Path(args[0] if args else "CAP4052_HW5_Goncalvez_Waisman_Serrano.zip")
+    commit = git("rev-parse", "--verify", f"{ref}^{{commit}}")
+    described = git("log", "-1", "--format=%h %ad %s", "--date=short", commit)
+    tags = git("tag", "--points-at", commit).split()
+    reader = CommitReader(commit)
+    files = tracked_files(commit)
     tracked = set(files)
 
     # Textures Godot extracts from each .glb: <glb name>_<image name>.png/.jpg beside it
@@ -132,7 +173,7 @@ def main():
     for f in files:
         if f.endswith(".glb") and "/source/" not in f:
             path = pathlib.Path(f)
-            for name in embedded_image_names(path):
+            for name in embedded_image_names(reader.read(f)):
                 for ext in (".png", ".jpg"):
                     candidate = (path.parent / f"{path.stem}_{name}{ext}").as_posix()
                     if candidate in tracked:
@@ -148,7 +189,7 @@ def main():
             if f in extracted:
                 skipped.append(f)
                 continue
-            data = path.read_bytes()
+            data = reader.read(f)
             resizable = not f.startswith(NO_RESIZE_DIRS)
             if resizable and path.suffix.lower() == ".glb":
                 small = shrink_glb(data, max_side)
@@ -162,7 +203,19 @@ def main():
                     shrunk.append(f)
                 data = small
             z.writestr(f, data)
+        z.writestr("SUBMISSION_BUILD.txt", "\n".join([
+            "Exhibit A: CAP4052 HW #5 submission",
+            f"Built from: {described}",
+            f"Commit: {commit}",
+            f"Tags: {', '.join(tags) if tags else '(none)'}",
+            f"Textures larger than {max_side} px are scaled down in this ZIP; the repository keeps them at full size.",
+            "",
+        ]))
+    reader.close()
     size = out_path.stat().st_size / 2**20
+    print(f"packaged {ref} = {described}" + (f" (tags: {', '.join(tags)})" if tags else ""))
+    if not tags:
+        print("note: this commit has no tag. For the final submission, package the release tag: --ref hw5-final")
     print(f"wrote {out_path}: {size:.1f} MB ({len(files) - len(skipped)} files; {len(skipped)} left out; {len(shrunk)} textures scaled to {max_side} px)")
     if size > LIMIT_MB:
         print(f"WARNING: over the {LIMIT_MB} MB limit. Try --max-side 512.")
