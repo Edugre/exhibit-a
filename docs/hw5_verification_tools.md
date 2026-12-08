@@ -100,8 +100,30 @@ closes the gaps between its props:
 
 A/B check: with the Sculpture Hall baked at 0.25 m again (reverted afterwards), the hall connects (1 problem
 instead of 7). But a guard's body then doesn't fit past the "Do not touch" sign, which is the HW #4 bug. So the fix is
-in the room's layout (wider gaps around the bench, the sign and the rope), not in the radius. This affects the
-`hw5-baseline` build too.
+in the room's layout, not in the radius. This affects the `hw5-baseline` build too.
+
+### Fix (branch `hw5/sculpture-hall-pathing`) and result
+
+Measured from the props' collision shapes, two props closed the only two crossings of the hall's middle row:
+- the **bench** (1.8 × 0.5 m, 0.45 m high) sat 0.95 m from the entry wall, sealing the doorway and the south
+  crossing;
+- the **"Do not touch" sign** stood in the 1.3 m gap between the north statue and the Discus Thrower, sealing
+  the north crossing.
+
+The bench moved to the entry wall's west side, (-3.4, -1.0), clear of the doorway and the patrol corner. The
+sign moved to the rope in front of the north statue, (0.6, -6.85), inside the middle row that was already
+closed. Nothing else changed: the statues, plinths, crates, waypoints and the 0.5 m radius stay as they were.
+
+| Check | Before | After |
+|---|---|---|
+| Path check, seeds 42 and 2 (gates shut and open) | 28 problems, all in or into the Sculpture Hall | **0 problems** (3 legs blocked by the shut Twin Archives gate, as expected; the shield case only brushes) |
+| Path check, seeds 1, 3, 5, 7, 11, 13 | not run | **0 problems** |
+| Patrol soak 120 s, seed 42: where the librarian went | vault 96 s, Security Office 20 s, Sculpture Hall 2 s; never in the lobby or the Laser Corridor | **every room**: lobby 6 s, Laser Corridor 16 s, Sculpture Hall 17 s, Security Office 17 s, vault 61 s |
+| Patrol soak 120 s, seed 2 | vault 114 s, Sculpture Hall 5 s; never in the lobby, Twin Archives or the Security Office | **every room**: lobby 6 s, Twin Archives 16 s, Security Office 17 s, Sculpture Hall 17 s, vault 61 s |
+| Stuck events in the soaks | 0 | 0 |
+
+Still to check by playing: that a chase through the Sculpture Hall's doorway and crossings doesn't snag (the
+stuck log records it), and that the moved bench and sign look right.
 
 ## 3. Guard stuck log
 
