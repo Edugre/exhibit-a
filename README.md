@@ -118,6 +118,17 @@ that the game runs.
 
 **In the editor:** the host's Output panel prints each run as `Museum run N (seed S): room, room, …`. On `World/Museum` in `scenes/main.tscn`, set **Debug Seed** to replay a run, or **Debug Order** to pick the rooms yourself (0 Sculpture Hall, 1 Twin Archives, 2 Laser Corridor, 3 Security Office).
 
+### Debug shortcuts (testing only)
+When the game runs from the editor (a debug build), the **host** has four shortcuts during a heist, for testing
+the end states and restarts quickly. They aren't part of normal play, and an exported release build ignores them.
+
+| Key | Effect |
+|---|---|
+| F1 | End the heist as a win |
+| F2 | End the heist as a loss ("caught by the guard") |
+| F3 | Turn the alert on or off |
+| F4 | Hand the book to the host (to try the van) |
+
 ### Graphics levels
 The game picks Low, Medium or High for each computer and steps down by itself if it runs slowly. The Graphics option in the menu overrides that. Low is built for weak laptops: it draws at a lower resolution and scales up, and the floodlights and their shadows come from a baked texture instead of real lights.
 

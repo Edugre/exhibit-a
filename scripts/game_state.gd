@@ -171,7 +171,8 @@ func _reset_local() -> void:
 		phase_changed.emit(phase)
 
 
-# --- Debug shortcuts (host only) until Phases 4 and 6 exist. Remove before submitting.
+# --- Debug shortcuts for testing: host only, debug builds only (running from the editor). An exported
+# release build ignores them. Listed in the README under "Debug shortcuts".
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not OS.is_debug_build() or not multiplayer.is_server() or phase != Phase.PLAYING:
