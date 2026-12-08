@@ -20,6 +20,12 @@ const PLAYER_SCENE := preload("res://scenes/player.tscn")
 
 func _ready() -> void:
 	player_spawner.spawn_function = _create_player
+	if DebugTools.enabled():
+		# HW #5 verification tools (scripts/debug/): read-only checks and logs. Same name on every peer,
+		# so the restart check's RPC reaches the other side.
+		var tools := DebugTools.new()
+		tools.name = "DebugTools"
+		add_child(tools)
 	_add_menu_card()
 	host_button.pressed.connect(_on_host_pressed)
 	join_button.pressed.connect(_on_join_pressed)

@@ -176,6 +176,7 @@ The game picks Low, Medium or High for each computer and steps down by itself if
    - Spatial shaders (the interior's world-space parquet, marble, plaster and carved cornice, so they work on plain CSG boxes; the laser beams, drawn as added light with a flicker; the Security Office's CCTV screens, cutting between cameras through static)
    - Material overlays with a multiplying blend (the Sculpture Hall statues' grime, laid over the same marble players turn into), and alpha-scissor, two-sided materials with backlight (Icarus's feathers)
    - Label3D (the pop-up hints over the jammer, crowbar, Heel and the Twin Archives plates)
+   - Debug verification tools (HW #5, debug builds or `-- --verify` only): Time's microsecond clock (frame times), NavigationServer3D path queries and PhysicsDirectSpaceState3D shape casts (the guard path check), FileAccess and JSON (the logs, and the host/client fingerprint), and the OS/RenderingServer machine info recorded with each performance measurement
 
 ### Systems we wrote
 - Heist timer, outcome and synchronized restart. The timer is 180 s plus 30 s for each pool room in the run, set by the host when the heist starts (scripts/game_state.gd)
@@ -196,6 +197,7 @@ The game picks Low, Medium or High for each computer and steps down by itself if
 - Hotbar: four slots the host fills in pickup order (first free slot, refused when full), the in-hand slot chosen by its owner and synced, and the host checking the holder before any throw or drop (scripts/carryable.gd, scripts/hotbar.gd)
 - Pop-up hints (HW #5): a hint over the jammer, the crowbar, the Heel and each Twin Archives plate says where it is and what it does. Each peer shows it the first time its own player walks into that room, through the furniture, then fades it out; picking the item up removes it. It's on-screen help only, so nothing is sent over the network (scripts/item_hint.gd, contains_point in scripts/room.gd)
 - HUD and end screen (scripts/hud.gd), and the library card it fills in (scripts/library_card.gd)
+- Verification tools (HW #5, read-only, debug builds): a frame-time logger with its statistics, a guard path check that sweeps a guard-sized body along every patrol and route path, a stuck log, and a restart check that tests every reset rule and compares a host and client fingerprint of the run (scripts/debug/, docs/hw5_verification_tools.md)
 - Pigeons as an alarm: a scared flock calls the guard (scripts/pigeon_noise.gd). The host runs the flock and tells the client, so both players see the same birds (scripts/exterior_pigeons.gd)
 - Passing for a statue on the plinths outside (scripts/player.gd, scripts/guard.gd)
 - Fountain coins as a second, quieter throwable (scenes/coin.tscn, scripts/throwable.gd)
