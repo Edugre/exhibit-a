@@ -30,7 +30,7 @@ The rooms between the lobby and the gallery come from this pool:
 
 | Room | What stands in your way |
 |---|---|
-| Sculpture Hall | A guard on a long patrol. Crates and draped statues give cover, and there's a Heel to throw. |
+| Sculpture Hall | A guard on a long patrol. Crates and draped statues give cover, and there's a Heel to throw. (HW #5: the bench and the "Do not touch" sign moved out of the guards' way, so the librarian can cross the hall again.) |
 | Twin Archives | The exit only opens if both players press their plates **within 2 seconds of each other**, from alcoves where they can't see each other. A lamp over the exit shows each press. |
 | Laser Corridor | A laser grid that sets off the alarm. Hold the switch on one side while your partner crosses, then swap, or spend a jammer charge to cross together. There's also a guard. |
 | Security Office | Two guards whose patrols cross, with a Heel and a coin to split them up. |
