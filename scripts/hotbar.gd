@@ -118,7 +118,10 @@ func _process(delta: float) -> void:
 	_known = now
 
 	if _root:
-		_refresh_ui()
+		# Only during the heist: not over the getaway scene or the end screen.
+		_root.visible = GameState.phase == GameState.Phase.PLAYING
+		if _root.visible:
+			_refresh_ui()
 
 
 # --- Host only ------------------------------------------------------------------------
