@@ -37,6 +37,9 @@ var _waiting_text := ""  # the scene's "Waiting for your partner…"
 var _join_hint := ""     # host only: where the partner can join from another computer
 var _join_hint_ready := false
 var _time_warned := INF  # the lowest mark already announced this heist (INF: none yet)
+var _jumpscare: Jumpscare
+## Black behind the end card for the player she caught: their camera is left inside her after the tackle.
+var _blackout: ColorRect
 
 
 func _ready() -> void:
@@ -59,6 +62,15 @@ func _ready() -> void:
 	restart_button.pressed.connect(GameState.request_restart)
 	_add_quit_button()
 	add_child(PauseMenu.new())  # Esc in a heist (the player opens it)
+	_jumpscare = Jumpscare.new()
+	add_child(_jumpscare)
+	_blackout = ColorRect.new()
+	_blackout.color = Color.BLACK
+	_blackout.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_blackout.visible = false
+	add_child(_blackout)
+	move_child(_blackout, 0)  # under everything else on the HUD, the end card included
+	_blackout.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	GameState.phase_changed.connect(_on_phase_changed)
 	_on_phase_changed(GameState.phase)
 
@@ -67,7 +79,7 @@ func _process(_delta: float) -> void:
 	visible = _is_connected()
 	if not visible:
 		return
-	top_bar.visible = GameState.phase != GameState.Phase.LOBBY and not _watching_getaway
+	top_bar.visible = GameState.phase != GameState.Phase.LOBBY and not _watching_getaway and not _blackout.visible
 	waiting_label.visible = GameState.phase == GameState.Phase.LOBBY
 	if waiting_label.visible:
 		waiting_label.text = _waiting_text + _host_join_hint()
@@ -90,6 +102,7 @@ func _on_phase_changed(phase: GameState.Phase) -> void:
 	var ended := phase == GameState.Phase.WON or phase == GameState.Phase.LOST
 	end_panel.visible = false
 	end_panel.clear()
+	_blackout.visible = false
 	if ended:
 		result_label.text = "HEIST COMPLETE!" if phase == GameState.Phase.WON else "BUSTED"
 		reason_label.text = GameState.end_text()
@@ -101,6 +114,14 @@ func _on_phase_changed(phase: GameState.Phase) -> void:
 			await _watch_getaway()
 			if GameState.phase != phase:
 				return  # the host left while the van was driving off
+		elif GameState.caught_peer == multiplayer.get_unique_id():
+			# Only the one she caught gets her in their face; the partner goes straight to the card.
+			# caught_peer arrives before the phase does (GameState.catch), so it's already right here.
+			_blackout.visible = true  # the jumpscare fades out onto black, and the card sits on it
+			_jumpscare.play()
+			await _jumpscare.finished
+			if GameState.phase != phase:
+				return  # the host left mid-scream
 		end_panel.visible = true
 		end_panel.stamp_card(phase == GameState.Phase.WON, reason, taken, had_book, out_of_time, GameState.loot_total)
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE  # so the Restart button can be clicked

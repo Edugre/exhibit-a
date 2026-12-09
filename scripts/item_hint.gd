@@ -7,10 +7,12 @@ extends Node3D
 ##
 ## It's only on-screen help, so each peer decides for itself, from where its own player is: no network
 ## traffic and no game state. It pops up the first time your player walks into the room it's in, during a
-## heist, if hint bubbles are on in the settings (GameSettings). It's drawn over everything, walls included, so
-## it shows where the item is even when it's out of sight. It goes after show_time seconds on screen, sooner
+## heist, if hint bubbles are on in the settings (GameSettings). Outside any room (the gadgets on the getaway
+## van's bench) it pops up instead once your player comes within `reach` metres of it. It's drawn over
+## everything, walls included, so it shows where the item is even when it's out of sight. It goes after show_time seconds on screen, sooner
 ## once it's been read, and for good under a Carryable once someone picks the item up. A restart rebuilds
-## the rooms, so every hint shows again in a new run.
+## the rooms, so every hint shows again in a new run; a hint outside the rooms (the van isn't rebuilt) just
+## goes quiet instead of freeing itself, and wakes again at the start of the next heist.
 ##
 ## Put it as a child of the item (or anywhere in a room, for a puzzle) and write its text in the Inspector.
 
@@ -37,6 +39,8 @@ const LAYER := 0
 @export var height := 0.6
 ## Seconds the bubble stays up, counted only while it's on screen and not being read.
 @export var show_time := 15.0
+## Outside a room: how near your player has to come before it pops up, in metres.
+@export var reach := 6.0
 ## The model drawn inside the bubble. Left empty: the parent's Model child. Neither: a question mark.
 @export var icon_source: NodePath
 
@@ -48,15 +52,23 @@ var _read_for := 0.0
 var _was_read := false
 var _leaving := false
 var _distance := 0.0
+var _retired := false
 
 
 func _ready() -> void:
 	_room = _find_room()
+	if _room == null:
+		GameState.phase_changed.connect(_on_phase_changed)
 
 
 func _process(delta: float) -> void:
+	if _retired:
+		return
 	if _is_held():
-		queue_free()  # someone found it: no need to point at it any more, even if it's put down again
+		if _room == null and _wait > 0.0:
+			_wait = maxf(_wait - delta, 0.0)  # just restarted: the host's reset may not have reached us yet
+			return
+		_retire()  # someone found it: no need to point at it any more, even if it's put down again
 		return
 	if _bubble == null:
 		_wait = maxf(_wait - delta, 0.0)
@@ -101,7 +113,29 @@ func _pop_up() -> void:
 func _leave() -> void:
 	_leaving = true
 	_bubble.set_aimed(false)
-	_bubble.fade_out().finished.connect(queue_free)
+	_bubble.fade_out().finished.connect(_retire)
+
+
+## Done for this run. In a room, which a restart rebuilds, that's for good; outside one, until next heist.
+func _retire() -> void:
+	if _room != null:
+		queue_free()
+		return
+	_retired = true
+	if _bubble != null:
+		_bubble.get_parent().queue_free()  # its CanvasLayer
+		_bubble = null
+
+
+func _on_phase_changed(phase: GameState.Phase) -> void:
+	if phase != GameState.Phase.PLAYING:
+		return
+	_retire()  # a bubble left over from the last run goes too
+	_retired = false
+	_leaving = false
+	_wait = SETTLE
+	_read_for = 0.0
+	_was_read = false
 
 
 ## Puts the bubble over the item on screen. False when the item is behind the camera or off screen.
@@ -136,10 +170,14 @@ func _icon_model() -> Node3D:
 
 
 func _should_pop_up() -> bool:
-	if GameState.phase != GameState.Phase.PLAYING or _room == null:
+	if GameState.phase != GameState.Phase.PLAYING:
 		return false
 	var me := _my_player()
-	return me != null and _room.contains_point(me.global_position)
+	if me == null:
+		return false
+	if _room == null:
+		return me.global_position.distance_to(global_position) <= reach
+	return _room.contains_point(me.global_position)
 
 
 ## This peer's own player, or null before it's spawned.
