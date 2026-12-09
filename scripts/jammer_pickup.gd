@@ -1,10 +1,10 @@
 class_name JammerPickup
 extends Carryable
-## The Signal Jammer as a thing in the museum: one per heist, waiting on the lobby's ticket desk.
+## The Signal Jammer as a thing in the world: one per heist, waiting on the bench in the getaway van.
 ## Either player picks it up (interact) into their hotbar. Stowed, it clips onto their belt; picked in
 ## the hotbar, it's in their hand, raised in their own view. The drop key puts it down again for the
 ## other player. Its charges belong to it, so they go wherever it goes, and a fresh one with full
-## charges comes with every new run.
+## charges comes back to the van with every new run.
 ## The host decides everything; the MultiplayerSynchronizer copies holder_id, slot, charges and where it lies.
 ## GadgetJammer (on each player) uses it while that player is the holder.
 
@@ -25,8 +25,8 @@ var _blink_left := 0.0
 func _ready() -> void:
 	add_to_group("interactable")
 	add_to_group("jammer_pickup")
-	_start_transform = global_transform
-	freeze = true  # it rests on the desk until someone drops it somewhere
+	_start_transform = transform  # in the van's space, so it goes back on the bench wherever the van is
+	freeze = true  # it rests on the bench until someone drops it somewhere
 	GameState.heist_reset.connect(_on_heist_reset)  # only fires on the host
 	_apply()
 
@@ -74,7 +74,7 @@ func _on_heist_reset(_respawn_players: bool) -> void:
 
 
 func _return_to_start() -> void:
-	global_transform = _start_transform
+	transform = _start_transform
 	linear_velocity = Vector3.ZERO
 	angular_velocity = Vector3.ZERO
 	freeze = true

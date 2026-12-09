@@ -19,7 +19,6 @@
 [ext_resource type="PackedScene" path="res://scenes/props/doorway_portal.tscn" id="k1_portal"]
 [ext_resource type="PackedScene" path="res://scenes/props/doorway_jambs.tscn" id="k1_jambs"]
 [ext_resource type="PackedScene" path="res://scenes/props/room_plaque_sculpture_hall.tscn" id="k1_plaque"]
-[ext_resource type="PackedScene" uid="uid://boemyyhoc6dtn" path="res://scenes/throwable.tscn" id="b5_heel"]
 [ext_resource type="PackedScene" path="res://scenes/props/painting_small_splash.tscn" id="p13_small_splash"]
 [ext_resource type="PackedScene" path="res://scenes/props/painting_achilles.tscn" id="p13_achilles"]
 [ext_resource type="PackedScene" path="res://scenes/props/painting_sisyphus.tscn" id="p13_sisyphus"]
@@ -281,8 +280,6 @@ editor_description = "Asset K1: the stone arch and this room's plaque on the Ent
 
 [node name="ExitJambs" parent="Doorways" instance=ExtResource("k1_jambs")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -12)
-
-[node name="Heel" parent="ThrowableSpots/Spot1" instance=ExtResource("b5_heel")]
 
 [node name="Paintings" type="Node3D" parent="."]
 editor_description = "Asset P1.3: framed paintings with their labels and picture lights. Art only, outside the navigation region."
