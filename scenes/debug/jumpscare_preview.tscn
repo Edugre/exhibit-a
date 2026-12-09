@@ -1,0 +1,30 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/debug/jumpscare_preview.gd" id="1_preview"]
+[ext_resource type="Script" path="res://scripts/jumpscare.gd" id="2_jumpscare"]
+
+[node name="JumpscarePreview" type="Node"]
+editor_description = "Run this scene (F6) to see and hear the librarian's jumpscare on its own. Space or click replays it."
+script = ExtResource("1_preview")
+
+[node name="Backdrop" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.06, 0.055, 0.05, 1)
+
+[node name="Prompt" type="Label" parent="."]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+grow_horizontal = 2
+grow_vertical = 2
+text = "Space or click: play the jumpscare again"
+horizontal_alignment = 1
+
+[node name="Jumpscare" type="CanvasLayer" parent="."]
+script = ExtResource("2_jumpscare")

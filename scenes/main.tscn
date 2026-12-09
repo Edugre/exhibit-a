@@ -7,6 +7,8 @@
 [ext_resource type="PackedScene" path="res://scenes/artifact.tscn" id="6_artifact"]
 [ext_resource type="PackedScene" path="res://scenes/exterior_night.tscn" id="7_exterior"]
 [ext_resource type="Script" path="res://scripts/menu_camera.gd" id="8_menu_camera"]
+[ext_resource type="Script" path="res://scripts/chase_music.gd" id="9_chase_music"]
+[ext_resource type="AudioStream" path="res://assets/music/chase_loop.wav" id="10_chase_loop"]
 
 [sub_resource type="Gradient" id="shade_gradient"]
 offsets = PackedFloat32Array(0, 0.55, 1)
@@ -138,3 +140,9 @@ unique_name_in_owner = true
 layout_mode = 2
 
 [node name="Hud" parent="." unique_id=2078204040 instance=ExtResource("3_sugp2")]
+
+[node name="ChaseMusic" type="AudioStreamPlayer" parent="."]
+editor_description = "Plays while the librarian is chasing someone (scripts/chase_music.gd)."
+stream = ExtResource("10_chase_loop")
+bus = &"Effects"
+script = ExtResource("9_chase_music")

@@ -160,6 +160,8 @@ The game picks Low, Medium or High for each computer and steps down by itself if
    - GPUParticles3D and a second Camera3D (the van's exhaust and the getaway shot)
    - RigidBody3D, continuous collision and contact monitoring (throwable physics and impacts)
    - AudioStreamPlayer3D (the heel's landing sound, the staff's hand bell)
+   - AudioStreamPlayer and a looping AudioStreamWAV (the chase music while the librarian is after someone)
+   - SubViewport with its own 3D world, WorldEnvironment fog and additive CanvasItemMaterial (the librarian's jumpscare when she catches you)
    - StaticBody3D with box, cylinder, convex and concave collision shapes (the museum exterior, including the smooth ramp under the stairs and the block's full outline)
    - Spatial and sky shaders, ShaderMaterial (the exterior's world-space limestone, carved stone, cast bronze, windblown banners, pigeon wings, asphalt, plaza paving, leaves, flags, steam, headlamp pools, night glass, the distant city's windows, fountain water and jets, and night sky)
    - WorldEnvironment, tonemapping, SSAO, glow and fog (the exterior's night look)
