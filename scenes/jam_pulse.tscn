@@ -49,6 +49,7 @@ light_energy = 3.0
 omni_range = 6.0
 
 [node name="Sound" type="AudioStreamPlayer3D" parent="."]
+bus = &"Effects"
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
 stream = ExtResource("2_sound")
 max_distance = 35.0

@@ -123,6 +123,7 @@ func _pocketed() -> void:
 	var chink := AudioStreamPlayer.new()
 	chink.stream = CHINK
 	chink.volume_db = -6.0
+	chink.bus = &"Effects"
 	get_tree().root.add_child(chink)
 	chink.play()
 	chink.finished.connect(chink.queue_free)

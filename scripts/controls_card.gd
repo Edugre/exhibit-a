@@ -14,7 +14,7 @@ const CONTROLS := [
 	["Fire the jammer from anywhere", "Q"],
 	["Put down what's in your hand", "G"],
 	["Show this card", "Hold Tab"],
-	["Free the mouse", "Esc"],
+	["Menu and settings (frees the mouse)", "Esc"],
 ]
 const WIDTH := 460.0
 const INK := Color(0.96, 0.92, 0.84)

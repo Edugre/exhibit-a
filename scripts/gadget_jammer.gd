@@ -65,6 +65,7 @@ func _ready() -> void:
 		player.get_node(^"Head/Camera3D").add_child(_view_model)
 		_dud_player = AudioStreamPlayer.new()
 		_dud_player.stream = DUD_SOUND
+		_dud_player.bus = &"Effects"
 		add_child(_dud_player)
 	else:
 		_hand_model = MODEL.instantiate()

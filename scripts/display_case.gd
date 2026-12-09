@@ -91,6 +91,7 @@ func _sound(stream: AudioStream, at: Vector3) -> void:
 	player.stream = stream
 	player.unit_size = 9.0
 	player.max_distance = 45.0
+	player.bus = &"Effects"
 	add_child(player)
 	player.global_position = at
 	player.play()

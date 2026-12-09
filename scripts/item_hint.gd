@@ -1,81 +1,138 @@
 class_name ItemHint
 extends Node3D
 ## A pop-up hint (HW #5, from the Round 1 playtests: nobody found the jammer without a hint, and S1 didn't
-## know what the crowbar was for). A label floats over the thing it explains, showing where it is and what
-## it does, then fades away after a few seconds.
+## know what the crowbar was for). A round bubble (HintBubble) floats over the thing it explains, with the
+## thing's own model turning inside it, so it shows where the item is. Aim at the bubble (or the item under
+## it) and it opens up to tell you what the item is and what it does.
 ##
 ## It's only on-screen help, so each peer decides for itself, from where its own player is: no network
 ## traffic and no game state. It pops up the first time your player walks into the room it's in, during a
-## heist. It's drawn through furniture and walls, so it shows where the item is even when it's out of
-## sight. Under a Carryable it goes for good once someone picks the item up. A restart rebuilds the rooms,
-## so every hint shows again in a new run.
+## heist, if hint bubbles are on in the settings (GameSettings). It's drawn over everything, walls included, so
+## it shows where the item is even when it's out of sight. It goes after show_time seconds on screen, sooner
+## once it's been read, and for good under a Carryable once someone picks the item up. A restart rebuilds
+## the rooms, so every hint shows again in a new run.
 ##
 ## Put it as a child of the item (or anywhere in a room, for a puzzle) and write its text in the Inspector.
 
-## Seconds to fade out, once it has been up for show_time.
-const FADE_TIME := 1.2
 ## A room is built while the players may still be inside the old one, a frame before a restart moves them
 ## out, so a hint waits this long before it can pop up.
 const SETTLE := 1.0
-const INK := Color(0.98, 0.93, 0.8)
-const OUTLINE := Color(0.08, 0.05, 0.02)
+## The crosshair counts as on the bubble within this many pixels of it, from no further than AIM_RANGE.
+const AIM_SLACK := 18.0
+const AIM_RANGE := 14.0
+## Aimed at this long, it counts as read, and it goes AFTER_READ seconds after you look away.
+const READ_TIME := 0.8
+const AFTER_READ := 3.0
+## Full size at this distance or nearer, smaller further off, but never under MIN_SCALE.
+const NEAR := 4.0
+const MIN_SCALE := 0.6
+## Under the HUD and the hotbar.
+const LAYER := 0
 
 ## First line, the name of the thing.
 @export var title := "Item"
-## What it's for and how to use it. Wrapped to a few short lines.
+## What it's for and how to use it. Shown when the bubble is aimed at, wrapped to a few short lines.
 @export_multiline var text := ""
-## How high over this node the label floats, in metres.
+## How high over this node the bubble's tail points, in metres.
 @export var height := 0.6
-## Seconds it stays fully shown before it fades. Longer text wants longer.
-@export var show_time := 6.0
+## Seconds the bubble stays up, counted only while it's on screen and not being read.
+@export var show_time := 15.0
+## The model drawn inside the bubble. Left empty: the parent's Model child. Neither: a question mark.
+@export var icon_source: NodePath
 
-var _label: Label3D
 var _room: Room
-var _age := -1.0  # seconds since it popped up, or -1 before it has
+var _bubble: HintBubble
 var _wait := SETTLE
+var _life := 0.0
+var _read_for := 0.0
+var _was_read := false
+var _leaving := false
+var _distance := 0.0
 
 
 func _ready() -> void:
 	_room = _find_room()
-	_label = Label3D.new()
-	_label.top_level = true  # stays upright over a tumbling item
-	_label.text = "%s\n%s\n▼" % [title, text] if not text.is_empty() else "%s\n▼" % title
-	_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	_label.no_depth_test = true  # seen through the shelves and the desk: it shows where the item is
-	_label.render_priority = 10
-	_label.shaded = false
-	_label.double_sided = true
-	_label.font_size = 36
-	_label.outline_size = 10
-	_label.pixel_size = 0.0035
-	_label.width = 640.0
-	_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_label.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM  # the arrow sits just over the item
-	_label.modulate = INK
-	_label.outline_modulate = OUTLINE
-	_label.visible = false
-	add_child(_label)
 
 
 func _process(delta: float) -> void:
 	if _is_held():
 		queue_free()  # someone found it: no need to point at it any more, even if it's put down again
 		return
-	_label.global_position = global_position + Vector3.UP * height
-	if _age < 0.0:
+	if _bubble == null:
 		_wait = maxf(_wait - delta, 0.0)
-		if _wait == 0.0 and _should_pop_up():
-			_age = 0.0
-			_label.visible = true
+		if _wait == 0.0 and GameSettings.hint_bubbles() and _should_pop_up():
+			_pop_up()
 		return
 
-	_age += delta
-	var alpha := clampf(1.0 - (_age - show_time) / FADE_TIME, 0.0, 1.0)
-	_label.modulate.a = alpha
-	_label.outline_modulate.a = alpha
-	if alpha <= 0.0:
-		queue_free()
+	var on_screen := _place()
+	if _leaving:
+		return
+	if not GameSettings.hint_bubbles() or GameState.phase != GameState.Phase.PLAYING:
+		_leave()
+		return
+
+	var aimed := on_screen and _is_aimed()
+	_bubble.set_aimed(aimed)
+	if aimed:
+		_read_for += delta
+		_was_read = _was_read or _read_for >= READ_TIME
+		return
+	_read_for = 0.0
+	if _was_read:
+		_life = minf(_life, AFTER_READ)
+	if on_screen:
+		_life -= delta
+		if _life <= 0.0:
+			_leave()
+
+
+func _pop_up() -> void:
+	_life = show_time
+	var layer := CanvasLayer.new()
+	layer.layer = LAYER
+	add_child(layer)
+	_bubble = HintBubble.new()
+	layer.add_child(_bubble)
+	_bubble.build(title, text, _icon_model())
+	_place()
+	_bubble.pop_in()
+
+
+func _leave() -> void:
+	_leaving = true
+	_bubble.set_aimed(false)
+	_bubble.fade_out().finished.connect(queue_free)
+
+
+## Puts the bubble over the item on screen. False when the item is behind the camera or off screen.
+func _place() -> bool:
+	var camera := get_viewport().get_camera_3d()
+	var point := global_position + Vector3.UP * height
+	if camera == null or camera.is_position_behind(point):
+		_bubble.set_on_screen(false)
+		return false
+	var screen := camera.unproject_position(point)
+	var on_screen := get_viewport().get_visible_rect().grow(HintBubble.BADGE).has_point(screen)
+	_bubble.set_on_screen(on_screen)
+	_distance = camera.global_position.distance_to(point)
+	_bubble.position = screen
+	_bubble.scale = Vector2.ONE * clampf(NEAR / maxf(_distance, 0.01), MIN_SCALE, 1.0)
+	return on_screen
+
+
+## The crosshair (the middle of the screen) on the badge, or on the line down from it to the item.
+func _is_aimed() -> bool:
+	if _distance > AIM_RANGE:
+		return false
+	var crosshair := get_viewport().get_visible_rect().size * 0.5
+	var nearest := Geometry2D.get_closest_point_to_segment(crosshair, _bubble.badge_center(), _bubble.position)
+	return crosshair.distance_to(nearest) <= _bubble.badge_radius() + AIM_SLACK
+
+
+func _icon_model() -> Node3D:
+	if not icon_source.is_empty():
+		return get_node_or_null(icon_source) as Node3D
+	return get_parent().get_node_or_null(^"Model") as Node3D
 
 
 func _should_pop_up() -> bool:

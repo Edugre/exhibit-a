@@ -55,5 +55,6 @@ func _player(stream: AudioStream, volume: float) -> AudioStreamPlayer3D:
 	player.volume_db = volume
 	player.unit_size = 3.0
 	player.max_distance = reach
+	player.bus = &"Ambience"
 	add_child(player)
 	return player

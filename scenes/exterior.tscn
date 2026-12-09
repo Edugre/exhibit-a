@@ -2012,11 +2012,13 @@ cast_shadow = 0
 multimesh = SubResource("traffic_beams")
 
 [node name="Horn" type="AudioStreamPlayer3D" parent="Traffic"]
+bus = &"Ambience"
 stream = ExtResource("snd_car_horn")
 unit_size = 18.0
 max_distance = 140.0
 
 [node name="Engine" type="AudioStreamPlayer3D" parent="Traffic"]
+bus = &"Ambience"
 stream = ExtResource("snd_car_engine")
 volume_db = -7.0
 unit_size = 7.0
@@ -2084,6 +2086,7 @@ right_hinge = NodePath("HingeR")
 groan = NodePath("Groan")
 
 [node name="Groan" type="AudioStreamPlayer3D" parent="FrontDoors"]
+bus = &"Effects"
 stream = ExtResource("snd_door_groan")
 volume_db = -4.0
 unit_size = 7.0
@@ -2171,10 +2174,12 @@ surface_material_override/0 = SubResource("eye_glow")
 cast_shadow = 0
 
 [node name="Whisper" type="AudioStreamPlayer" parent="Alarm"]
+bus = &"Effects"
 stream = ExtResource("snd_she_knows")
 volume_db = -2.0
 
 [node name="Bell" type="AudioStreamPlayer3D" parent="Alarm"]
+bus = &"Effects"
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6, 10)
 stream = ExtResource("snd_alarm_bell")
 volume_db = -9.0
@@ -2182,6 +2187,7 @@ unit_size = 20.0
 max_distance = 220.0
 
 [node name="Siren" type="AudioStreamPlayer3D" parent="Alarm"]
+bus = &"Effects"
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 150, 8, 48)
 stream = ExtResource("snd_siren_far")
 volume_db = -6.0
@@ -2258,11 +2264,13 @@ cast_shadow = 0
 [node name="Sound" type="Node3D" parent="Life"]
 
 [node name="City" type="AudioStreamPlayer" parent="Life/Sound"]
+bus = &"Ambience"
 stream = ExtResource("snd_amb_city")
 volume_db = -9.0
 autoplay = true
 
 [node name="FountainWest" type="AudioStreamPlayer3D" parent="Life/Sound"]
+bus = &"Ambience"
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -38.5, -3.5, 22.05)
 stream = ExtResource("snd_amb_fountain")
 volume_db = -3.0
@@ -2271,6 +2279,7 @@ max_distance = 85.0
 autoplay = true
 
 [node name="FountainEast" type="AudioStreamPlayer3D" parent="Life/Sound"]
+bus = &"Ambience"
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 38.5, -3.5, 22.05)
 stream = ExtResource("snd_amb_fountain")
 volume_db = -3.0
@@ -2279,6 +2288,7 @@ max_distance = 85.0
 autoplay = true
 
 [node name="Crickets" type="AudioStreamPlayer3D" parent="Life/Sound"]
+bus = &"Ambience"
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -3.5, -210)
 stream = ExtResource("snd_amb_crickets")
 volume_db = -6.0
@@ -2287,11 +2297,13 @@ max_distance = 190.0
 autoplay = true
 
 [node name="PigeonFlap" type="AudioStreamPlayer3D" parent="Life/Sound"]
+bus = &"Ambience"
 stream = ExtResource("snd_pigeons_flap")
 unit_size = 10.0
 max_distance = 80.0
 
 [node name="PigeonCoo" type="AudioStreamPlayer3D" parent="Life/Sound"]
+bus = &"Ambience"
 stream = ExtResource("snd_pigeon_coo")
 volume_db = -6.0
 unit_size = 5.0

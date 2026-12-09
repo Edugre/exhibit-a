@@ -61,15 +61,22 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		rotate_y(-event.relative.x * MOUSE_SENSITIVITY)
-		head.rotate_x(-event.relative.y * MOUSE_SENSITIVITY)
+		var turn := MOUSE_SENSITIVITY * GameSettings.sensitivity()  # the player's own choice, from the settings
+		rotate_y(-event.relative.x * turn)
+		head.rotate_x(-event.relative.y * turn * (-1.0 if GameSettings.invert_y() else 1.0))
 		head.rotation.x = clampf(head.rotation.x, deg_to_rad(-89.0), deg_to_rad(89.0))
+	elif event.is_action_pressed("interact") and _pause_menu_open():
+		return  # E does nothing behind the pause menu
 	elif event.is_action_pressed("interact") and holding:
 		get_tree().get_first_node_in_group("artifact").request_drop()
 	elif event.is_action_pressed("interact") and current_interactable != null:
 		_request_interact.rpc_id(1, current_interactable.get_path())
 	elif event.is_action_pressed("ui_cancel"):
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE  # Esc frees the mouse
+		var pause_menu := get_tree().get_first_node_in_group("pause_menu") as PauseMenu
+		if pause_menu and _heist_is_open():
+			pause_menu.toggle()  # Esc opens the menu (and frees the mouse), Esc again closes it
+		else:
+			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE  # Esc frees the mouse
 	elif event is InputEventMouseButton and event.pressed and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED and _can_recapture_mouse():
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED  # click to recapture
 
@@ -80,6 +87,7 @@ func _process(delta: float) -> void:
 	# You only vanish from your own view while you're looking out through this body.
 	if is_multiplayer_authority():
 		model.visible = not camera.current
+		camera.fov = GameSettings.fov()  # follows the settings slider at once
 
 	# The host owns who holds the artifact; every peer just shows it.
 	holding = GameState.artifact_state == GameState.ArtifactState.CARRIED and GameState.artifact_holder == name.to_int()
@@ -91,8 +99,16 @@ func _process(delta: float) -> void:
 
 
 ## While the end card is up, the mouse belongs to its Restart button.
+## The same while the pause menu is open: Resume or Esc closes it.
 func _can_recapture_mouse() -> bool:
-	return _heist_is_open()
+	return _heist_is_open() and not _pause_menu_open()
+
+
+## The in-game Esc menu is up on this peer. Gravity still pulls and the heist goes on, but you can't move,
+## jump or press E behind it.
+func _pause_menu_open() -> bool:
+	var pause_menu := get_tree().get_first_node_in_group("pause_menu") as PauseMenu
+	return pause_menu != null and pause_menu.is_open()
 
 
 ## Bodies stand still once a heist is decided, so nobody wanders through the getaway shot.
@@ -152,7 +168,7 @@ func _physics_process(delta: float) -> void:
 	if not is_on_floor():
 		velocity += get_gravity() * delta
 
-	var free_to_move := _heist_is_open()
+	var free_to_move := _heist_is_open() and not _pause_menu_open()  # you stop where you are behind the menu
 	if free_to_move and Input.is_action_just_pressed("jump") and is_on_floor():
 		velocity.y = JUMP_VELOCITY
 

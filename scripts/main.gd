@@ -10,7 +10,6 @@ const PLAYER_SCENE := preload("res://scenes/player.tscn")
 @onready var host_button: Button = %HostButton
 @onready var join_button: Button = %JoinButton
 @onready var status_label: Label = %StatusLabel
-@onready var graphics_option: OptionButton = %GraphicsOption
 @onready var weather_option: OptionButton = %WeatherOption
 @onready var seed_input: LineEdit = %SeedInput
 @onready var players_root: Node3D = $World/Players
@@ -26,12 +25,12 @@ func _ready() -> void:
 		var tools := DebugTools.new()
 		tools.name = "DebugTools"
 		add_child(tools)
+	GameSettings.apply_all()  # the saved volume and window mode
 	_add_menu_card()
+	_add_settings_button()
 	_add_quit_button()
 	host_button.pressed.connect(_on_host_pressed)
 	join_button.pressed.connect(_on_join_pressed)
-	graphics_option.selected = _graphics().choice + 1  # Auto is -1, so the list runs Auto, Low, Medium, High
-	graphics_option.item_selected.connect(func(index: int) -> void: _graphics().choose(index - 1))
 	weather_option.item_selected.connect(func(index: int) -> void: get_tree().get_first_node_in_group("exterior_weather").forced = index - 1)  # Surprise is -1, then Clear, Rain, Snow
 	NetworkManager.connected_to_host.connect(_on_connected_to_host)
 	NetworkManager.connection_failed.connect(_on_connection_failed)
@@ -57,8 +56,17 @@ func _add_quit_button() -> void:
 	menu.move_child(quit, status_label.get_index())
 
 
-func _graphics() -> Node:
-	return get_tree().get_first_node_in_group("graphics_quality")
+## Settings, under the run's own choices (weather and seed): the same window as the Esc menu in a heist,
+## with graphics, sound, mouse and hints. The weather and the seed stay out here, as they set up the host's run.
+func _add_settings_button() -> void:
+	var window := PauseMenu.new()
+	window.in_game = false
+	add_child(window)
+	var settings := Button.new()
+	settings.text = "Settings"
+	settings.pressed.connect(window.open)
+	menu.add_child(settings)
+	menu.move_child(settings, status_label.get_index())
 
 
 # --- Menu buttons ---------------------------------------------------------
