@@ -5,8 +5,9 @@ extends Node3D
 ## rooms, then the vault) when it starts hosting, and again on every restart. The RoomSpawner
 ## (MultiplayerSpawner) builds the same rooms on the client, including one who joins late, so
 ## node paths match for the synchronizers and interact requests. RoomOrder (task A3) picks the pool
-## rooms and their order from a new seed every build, GuardBudget picks which night staff stay, and
-## LootPlan lays out the small loot on each room's LootSpots.
+## rooms and their order from a new seed every build, GuardBudget picks which night staff stay,
+## LootPlan lays out the small loot on each room's LootSpots, and ThrowablePlan scatters the heels and
+## coins over the rooms' free spots and the plaza's CoinSpots.
 ##
 ## Other systems ask this node (group "museum") where things are, instead of hard-coding paths.
 
@@ -41,6 +42,8 @@ var _depths := {}
 var _staff := {}
 ## Room scene path -> how many LootSpots markers it has, read once.
 var _loot_spots := {}
+## Room scene path -> how many ThrowableSpots markers it has, read once.
+var _throwable_spots := {}
 ## How many night staff the current build kept, for debugging.
 var last_staff := 0
 
@@ -94,6 +97,25 @@ func build() -> void:
 		spot_counts.append(_loot_spots_of(path))
 	var loot := LootPlan.pick(spot_counts, last_seed)
 
+	# Where the heels and coins go: ThrowablePlan's rule, over each room's ThrowableSpots, the LootSpots the
+	# loot left empty, and the plaza's CoinSpots. The plaza's coins travel with the lobby (see _create_room).
+	var throwable_rooms: Array = []
+	for i in paths.size():
+		var used := {}
+		for pair: Array in loot[i]:
+			used[pair[0]] = true
+		var free := PackedInt32Array()
+		for spot in spot_counts[i]:
+			if not used.has(spot):
+				free.append(spot)
+		throwable_rooms.append([_throwable_spots_of(paths[i]), free])
+	var coin_spots := _plaza.get_node(^"CoinSpots").get_children()
+	var throwables := ThrowablePlan.pick(throwable_rooms, coin_spots.size(), last_seed)
+	var plaza_coins := PackedVector3Array()
+	for index in throwables.plaza:
+		plaza_coins.append(_plaza.transform * (coin_spots[index] as Node3D).position)
+	print("  throwables: %s; %d coin(s) on the plaza" % [str(throwables.rooms), plaza_coins.size()])
+
 	var door := FRONT_DOOR
 	var last: Room = null
 	for i in paths.size():
@@ -104,6 +126,8 @@ func build() -> void:
 			"door": door,
 			"staff": _staff_of(path) if i == 0 else keep[i - 1],
 			"loot": loot[i],
+			"throwables": throwables.rooms[i],
+			"plaza_coins": plaza_coins if i == 0 else PackedVector3Array(),
 		})
 		if last.exit:
 			door = last.position + last.exit.position
@@ -131,6 +155,27 @@ func _create_room(data: Dictionary) -> Node:
 			var item := (load(LootPlan.KINDS[pair[1]]) as PackedScene).instantiate()
 			item.name = "Loot"
 			spots.get_child(pair[0]).add_child(item)
+	# The host's ThrowablePlan: a heel or a coin on some of the room's spots, dropped just above each
+	for entry: Array in data.get("throwables", []):
+		var holder := room.get_node_or_null(^"LootSpots" if entry[0] == ThrowablePlan.LOOT_SPOT else ^"ThrowableSpots")
+		if holder and entry[1] < holder.get_child_count() and entry[2] < ThrowablePlan.KINDS.size():
+			var throwable := (load(ThrowablePlan.KINDS[entry[2]]) as PackedScene).instantiate() as Node3D
+			throwable.name = "Throwable"
+			throwable.position = ThrowablePlan.DROP
+			holder.get_child(entry[1]).add_child(throwable)
+	# The plaza's coins ride with the lobby, so a restart rebuilds them with the rooms. Their holder undoes
+	# the room's offset (rooms are never rotated), so the positions stay in the museum's own space.
+	var plaza_coins: PackedVector3Array = data.get("plaza_coins", PackedVector3Array())
+	if not plaza_coins.is_empty():
+		var outside := Node3D.new()
+		outside.name = "PlazaCoins"
+		outside.position = -room.position
+		room.add_child(outside)
+		for i in plaza_coins.size():
+			var coin := (load(ThrowablePlan.KINDS[ThrowablePlan.COIN]) as PackedScene).instantiate() as Node3D
+			coin.name = "Coin%d" % i
+			coin.position = plaza_coins[i] + ThrowablePlan.DROP
+			outside.add_child(coin)
 	return room
 
 
@@ -191,6 +236,16 @@ func _loot_spots_of(path: String) -> int:
 		_loot_spots[path] = spots.get_child_count() if spots else 0
 		room.free()
 	return _loot_spots[path]
+
+
+## How many ThrowableSpots a room scene has, read once from a throwaway copy.
+func _throwable_spots_of(path: String) -> int:
+	if not _throwable_spots.has(path):
+		var room := (load(path) as PackedScene).instantiate()
+		var spots := room.get_node_or_null(^"ThrowableSpots")
+		_throwable_spots[path] = spots.get_child_count() if spots else 0
+		room.free()
+	return _throwable_spots[path]
 
 
 func _count(lists: Array) -> int:

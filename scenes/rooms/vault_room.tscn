@@ -9,7 +9,6 @@
 [ext_resource type="Script" uid="uid://dwf7uthkm8ajy" path="res://scripts/vault_puzzle.gd" id="7_puzzle"]
 [ext_resource type="PackedScene" path="res://assets/artifact/book_stand.glb" id="8_stand"]
 [ext_resource type="PackedScene" path="res://scenes/staff.tscn" id="9_guard"]
-[ext_resource type="PackedScene" path="res://scenes/coin.tscn" id="b5_coin"]
 [ext_resource type="PackedScene" path="res://scenes/props/doorway_portal.tscn" id="k1_portal"]
 [ext_resource type="PackedScene" path="res://scenes/props/room_plaque_vault.tscn" id="k1_plaque"]
 [ext_resource type="Script" path="res://scripts/room_tone.gd" id="p4_tone"]
@@ -230,8 +229,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, -10)
 
 [node name="Spot1" type="Marker3D" parent="ThrowableSpots"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.8, 1.45, -3)
-
-[node name="Coin" parent="ThrowableSpots/Spot1" instance=ExtResource("b5_coin")]
 
 [node name="Doorways" type="Node3D" parent="."]
 editor_description = "Asset K1: the stone arch and this room's plaque on the Entry (no Exit: the vault is the end of the run). Art only, outside the navigation region."

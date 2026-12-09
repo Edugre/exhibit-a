@@ -1,7 +1,6 @@
 [gd_scene format=3 uid="uid://che1vtkugi5t6"]
 
 [ext_resource type="Script" path="res://scripts/museum_layout.gd" id="1_layout"]
-[ext_resource type="PackedScene" path="res://scenes/coin.tscn" id="3_coin"]
 [ext_resource type="PackedScene" uid="uid://c7djabat5ogge" path="res://scenes/guard.tscn" id="4_guard"]
 [ext_resource type="Script" path="res://scripts/boss.gd" id="5_boss"]
 
@@ -23,7 +22,7 @@ navigation_mesh = SubResource("NavigationMesh_outside")
 [node name="Plaza" type="Node3D" parent="."]
 
 [node name="ExtractionSpot" type="Marker3D" parent="Plaza" unique_id=195882650]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13, -4.5, 34.3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13, -4.5, 31.9)
 
 [node name="SpawnPoints" type="Node3D" parent="Plaza" unique_id=611241144]
 
@@ -33,17 +32,35 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.5, -4, 32.5)
 [node name="Spawn2" type="Marker3D" parent="Plaza/SpawnPoints" unique_id=1755991756]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, -4, 32.5)
 
-[node name="Coin0" parent="Plaza" instance=ExtResource("3_coin")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31.95, -4.110, 19.6)
+[node name="CoinSpots" type="Node3D" parent="Plaza"]
+editor_description = "Outdoor places a coin may turn up: on the rims of the two fountains and on the ground around the ambrosia cart. ThrowablePlan draws the coins from these together with the rooms' free spots, so most runs leave a few coins out here and the rest inside."
 
-[node name="Coin1" parent="Plaza" instance=ExtResource("3_coin")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31.95, -4.110, 24.4)
+[node name="FountainW1" type="Marker3D" parent="Plaza/CoinSpots"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31.95, -4.11, 19.6)
 
-[node name="Coin2" parent="Plaza" instance=ExtResource("3_coin")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31.95, -4.110, 19.6)
+[node name="FountainW2" type="Marker3D" parent="Plaza/CoinSpots"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31.95, -4.11, 22.05)
 
-[node name="Coin3" parent="Plaza" instance=ExtResource("3_coin")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31.95, -4.110, 24.4)
+[node name="FountainW3" type="Marker3D" parent="Plaza/CoinSpots"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31.95, -4.11, 24.4)
+
+[node name="FountainE1" type="Marker3D" parent="Plaza/CoinSpots"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31.95, -4.11, 19.6)
+
+[node name="FountainE2" type="Marker3D" parent="Plaza/CoinSpots"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31.95, -4.11, 22.05)
+
+[node name="FountainE3" type="Marker3D" parent="Plaza/CoinSpots"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31.95, -4.11, 24.4)
+
+[node name="Cart1" type="Marker3D" parent="Plaza/CoinSpots"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.3, -4.3, 31.5)
+
+[node name="Cart2" type="Marker3D" parent="Plaza/CoinSpots"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.9, -4.3, 31.5)
+
+[node name="Cart3" type="Marker3D" parent="Plaza/CoinSpots"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.4, -4.3, 33.0)
 
 
 [node name="Rooms" type="Node3D" parent="."]

@@ -1,7 +1,7 @@
 class_name GadgetJammer
 extends Node
 ## Signal Jammer, the HW #4 gadget: one player's side of it. A child of each player.
-## There's one jammer per heist, a JammerPickup lying in the museum (on the lobby's ticket desk). Whoever
+## There's one jammer per heist, a JammerPickup waiting on the bench in the getaway van. Whoever
 ## picks it up has it in their hotbar (see Hotbar). With it in hand they fire it with the throw button, or
 ## from anywhere in the bar with use_gadget (Q), which also brings it to hand; the hotbar's drop key puts it
 ## down for their partner.

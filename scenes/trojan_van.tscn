@@ -2,12 +2,38 @@
 
 [ext_resource type="Script" path="res://scripts/trojan_van.gd" id="1_van"]
 [ext_resource type="PackedScene" path="res://assets/getaway/trojan_van.glb" id="2_glb"]
+[ext_resource type="PackedScene" path="res://scenes/jammer_pickup.tscn" id="3_jammer"]
+[ext_resource type="PackedScene" path="res://scenes/crowbar_pickup.tscn" id="4_crowbar"]
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_shell"]
-size = Vector3(4.2, 3, 2.5)
+[sub_resource type="BoxShape3D" id="BoxShape3D_floor"]
+size = Vector3(7.922, 1.216, 4.4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_roof"]
+size = Vector3(7.922, 1.79, 4.4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_end"]
+size = Vector3(2.618, 2.312, 4.4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_back"]
+size = Vector3(0.918, 2.312, 4.4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_far"]
+size = Vector3(4.386, 2.312, 0.636)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_door_rear"]
+size = Vector3(2.363, 2.312, 0.636)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_door_front"]
+size = Vector3(0.085, 2.312, 0.636)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_lintel"]
+size = Vector3(1.938, 0.111, 0.636)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_bench"]
+size = Vector3(0.799, 0.595, 2.04)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_ramp"]
-size = Vector3(1.3, 0.1, 1.32)
+size = Vector3(2.21, 0.17, 2.244)
 
 [sub_resource type="Gradient" id="Gradient_fade"]
 offsets = PackedFloat32Array(0, 0.2, 1)
@@ -54,22 +80,57 @@ material = SubResource("StandardMaterial3D_puff")
 size = Vector2(0.95, 0.95)
 
 [node name="TrojanVan" type="Node3D"]
+editor_description = "The getaway van, wearing a plywood horse. The model is drawn 1.7x so players fit in its cargo bay: up the ramp, through the side door, to the gadget bench at the back. The bay (assets/getaway/source/van_interior.py) is 4.4 x 3.1 m and 2.3 m tall; the doorway is 1.9 m wide and 2.2 m tall. Colliders below are in the scaled size."
 script = ExtResource("1_van")
 
 [node name="Model" parent="." instance=ExtResource("2_glb")]
+transform = Transform3D(1.7, 0, 0, 0, 1.7, 0, 0, 0, 1.7, 0, 0, 0)
 
 [node name="Body" type="StaticBody3D" parent="."]
+editor_description = "A hollow van: the bay floor, roof, cab, back and far wall are solid; the door wall is open between the jambs. The door side is -z."
 
-[node name="Shell" type="CollisionShape3D" parent="Body"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
-shape = SubResource("BoxShape3D_shell")
+[node name="Floor" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.289, 0.608, 0)
+shape = SubResource("BoxShape3D_floor")
+
+[node name="Roof" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.289, 4.424, 0)
+shape = SubResource("BoxShape3D_roof")
+
+[node name="Cab" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.363, 2.372, 0)
+shape = SubResource("BoxShape3D_end")
+
+[node name="Back" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.791, 2.372, 0)
+shape = SubResource("BoxShape3D_back")
+
+[node name="FarWall" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.139, 2.372, 1.882)
+shape = SubResource("BoxShape3D_far")
+
+[node name="DoorWallRear" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.151, 2.372, -1.882)
+shape = SubResource("BoxShape3D_door_rear")
+
+[node name="DoorWallFront" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.012, 2.372, -1.882)
+shape = SubResource("BoxShape3D_door_front")
+
+[node name="Lintel" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.472, -1.882)
+shape = SubResource("BoxShape3D_lintel")
+
+[node name="Bench" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.933, 1.513, 0)
+shape = SubResource("BoxShape3D_bench")
 
 [node name="Ramp" type="CollisionShape3D" parent="Body"]
-transform = Transform3D(1, 0, 0, 0, 0.828, 0.561, 0, -0.561, 0.828, 0, 0.34, -1.806)
+transform = Transform3D(1, 0, 0, 0, 0.828, 0.561, 0, -0.561, 0.828, 0, 0.578, -3.07)
 shape = SubResource("BoxShape3D_ramp")
 
 [node name="Exhaust" type="GPUParticles3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.28, 0.3, 0.62)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.876, 0.51, 1.054)
 emitting = false
 amount = 34
 lifetime = 1.3
@@ -78,8 +139,28 @@ process_material = SubResource("ParticleProcessMaterial_puff")
 draw_pass_1 = SubResource("QuadMesh_puff")
 
 [node name="BayLight" type="OmniLight3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.05, 1.72, -0.25)
+editor_description = "Under the bay's back lamp, over the gadget bench."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.21, 3.28, 0)
 light_color = Color(1, 0.76, 0.46, 1)
 light_energy = 1.1
-omni_range = 4.0
-omni_attenuation = 1.4
+shadow_enabled = true
+omni_range = 5.0
+omni_attenuation = 1.2
+
+[node name="BayLightDoor" type="OmniLight3D" parent="."]
+editor_description = "Under the bay's front lamp, inside the door: it spills down the ramp."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.255, 3.28, 0)
+light_color = Color(1, 0.76, 0.46, 1)
+light_energy = 1.1
+shadow_enabled = true
+omni_range = 5.0
+omni_attenuation = 1.2
+
+[node name="Gadgets" type="Node3D" parent="."]
+editor_description = "The heist's two gadgets wait on the bay's bench: the Signal Jammer and the crowbar. Each goes back here on a restart (in the van's own space)."
+
+[node name="Jammer" parent="Gadgets" instance=ExtResource("3_jammer")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -2.95, 1.911, -0.5)
+
+[node name="Crowbar" parent="Gadgets" instance=ExtResource("4_crowbar")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -2.95, 1.826, 0.45)

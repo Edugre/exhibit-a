@@ -3,6 +3,8 @@ extends Node3D
 ## The getaway van, wearing a plywood horse. Cosmetic only: it reads the heist phase every
 ## peer already receives and plays the same escape on each screen, with no network traffic.
 ## The win belongs to GameState; this just shows it.
+## It's big enough to walk into: the ramp leads through the side door into a lit cargo bay where the
+## gadgets wait on a bench (they're its children, so whatever's left in the bay drives off with it).
 
 ## How long the whole getaway plays. The HUD waits this long before showing the end screen.
 const SCENE_TIME := 6.6
@@ -13,12 +15,12 @@ const DRIVE_TIME := 4.2
 const DRIVE_DISTANCE := 80.0
 const DRIVE_SPEED_SCALE := 1.5
 
-## The bay light glows brighter while someone's carrying the artifact.
+## The bay lights glow brighter while someone's carrying the artifact.
 const BAY_ENERGY_CALM := 1.1
 const BAY_ENERGY_CARRIED := 2.4
 
 const CAMERA_FOLLOW_SPEED := 5.0
-const CAMERA_AIM_HEIGHT := 2.0
+const CAMERA_AIM_HEIGHT := 3.4  # the middle of the (1.7x) van's side
 
 var _start: Vector3
 var _sequence: Tween
@@ -27,10 +29,9 @@ var _aim: Vector3
 
 @onready var animation: AnimationPlayer = find_child("AnimationPlayer", true, false)
 @onready var body: StaticBody3D = $Body
-@onready var shell_shape: CollisionShape3D = $Body/Shell
-@onready var ramp_shape: CollisionShape3D = $Body/Ramp
+@onready var body_shapes: Array[Node] = $Body.get_children()
 @onready var exhaust: GPUParticles3D = $Exhaust
-@onready var bay_light: OmniLight3D = $BayLight
+@onready var bay_lights: Array[OmniLight3D] = [$BayLight, $BayLightDoor]
 @onready var win_camera: Camera3D = $"../GetawayCamera"
 
 
@@ -43,7 +44,9 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	bay_light.light_energy = BAY_ENERGY_CARRIED if GameState.artifact_state == GameState.ArtifactState.CARRIED else BAY_ENERGY_CALM
+	var energy := BAY_ENERGY_CARRIED if GameState.artifact_state == GameState.ArtifactState.CARRIED else BAY_ENERGY_CALM
+	for light in bay_lights:
+		light.light_energy = energy
 	if not win_camera.current:
 		return
 	# A little lag, so the van isn't pinned to the middle of the frame.
@@ -82,8 +85,7 @@ func _gallop() -> void:
 	animation.play(&"van_drive", 0.1)
 	animation.speed_scale = DRIVE_SPEED_SCALE
 	# Nobody should be able to stand in a van-shaped hole in the air.
-	shell_shape.set_deferred("disabled", true)
-	ramp_shape.set_deferred("disabled", true)
+	_set_solid(false)
 
 
 func _reset() -> void:
@@ -93,7 +95,11 @@ func _reset() -> void:
 	animation.speed_scale = 1.0
 	animation.play(&"van_idle", 0.1)
 	exhaust.emitting = false
-	shell_shape.set_deferred("disabled", false)
-	ramp_shape.set_deferred("disabled", false)
+	_set_solid(true)
 	if win_camera.current and is_instance_valid(_return_camera):
 		_return_camera.make_current()
+
+
+func _set_solid(solid: bool) -> void:
+	for shape: CollisionShape3D in body_shapes:
+		shape.set_deferred("disabled", not solid)

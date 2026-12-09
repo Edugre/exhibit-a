@@ -1,6 +1,6 @@
 class_name Crowbar
 extends Carryable
-## The crowbar (stretch goal: scoring): one per heist, behind the lobby's coat check. It goes in the hotbar
+## The crowbar (stretch goal: scoring): one per heist, on the bench in the getaway van. It goes in the hotbar
 ## like the jammer; with it in hand, the throw button pries open the display case you're looking at (see
 ## Hotbar._request_pry and DisplayCase). The drop key puts it down for your partner.
 ## The host decides who holds it; the MultiplayerSynchronizer copies holder, slot and where it lies.
@@ -29,7 +29,7 @@ static func _hold_transform() -> Transform3D:
 
 func _ready() -> void:
 	add_to_group("interactable")
-	_start_transform = global_transform
+	_start_transform = transform  # in the van's space, so it goes back on the bench wherever the van is
 	freeze = true  # it waits where it was put until someone takes it
 	if multiplayer.has_multiplayer_peer() and not multiplayer.is_server():
 		freeze = true
@@ -92,7 +92,7 @@ func _on_heist_reset(_respawn_players: bool) -> void:
 
 
 func _return_to_start() -> void:
-	global_transform = _start_transform
+	transform = _start_transform
 	linear_velocity = Vector3.ZERO
 	angular_velocity = Vector3.ZERO
 	freeze = true
