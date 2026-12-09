@@ -65,13 +65,16 @@ script = ExtResource("weather")
 precip_shader = ExtResource("precip_shader")
 
 [node name="RainSound" type="AudioStreamPlayer" parent="Weather"]
+bus = &"Ambience"
 stream = ExtResource("snd_rain")
 volume_db = -3.0
 
 [node name="WindSound" type="AudioStreamPlayer" parent="Weather"]
+bus = &"Ambience"
 stream = ExtResource("snd_wind")
 volume_db = -3.0
 
 [node name="ThunderSound" type="AudioStreamPlayer" parent="Weather"]
+bus = &"Ambience"
 stream = ExtResource("snd_thunder")
 volume_db = -7.0

@@ -75,4 +75,5 @@ layout_mode = 2
 text = "Restart"
 
 [node name="StampSound" type="AudioStreamPlayer" parent="EndPanel"]
+bus = &"Effects"
 stream = ExtResource("stamp_sound")

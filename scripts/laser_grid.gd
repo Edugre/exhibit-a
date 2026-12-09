@@ -210,6 +210,7 @@ func _build() -> void:
 	_hum.volume_db = -16.0
 	_hum.unit_size = 2.0
 	_hum.max_distance = 9.0
+	_hum.bus = &"Effects"  # a warning, not background: it says the beams are there
 	_hum.position.y = height / 2.0
 	add_child(_hum)
 	_zap = AudioStreamPlayer3D.new()
@@ -217,6 +218,7 @@ func _build() -> void:
 	_zap.volume_db = -6.0
 	_zap.unit_size = 4.0
 	_zap.max_distance = 25.0
+	_zap.bus = &"Effects"
 	_zap.position.y = height / 2.0
 	add_child(_zap)
 

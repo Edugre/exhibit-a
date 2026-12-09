@@ -58,6 +58,7 @@ func _ready() -> void:
 	top_bar.add_child(_card_hint)
 	restart_button.pressed.connect(GameState.request_restart)
 	_add_quit_button()
+	add_child(PauseMenu.new())  # Esc in a heist (the player opens it)
 	GameState.phase_changed.connect(_on_phase_changed)
 	_on_phase_changed(GameState.phase)
 
