@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://bofnnxtc626r1"
-path="res://.godot/imported/crowbar.gltf-94bb8ed0d3b7b0e5c65132d35073bde0.scn"
+uid="uid://5ip7qmkg6qq0"
+path="res://.godot/imported/crowbar.glb-b929d7763d32c2a22a3687e8449d54fd.scn"
 
 [deps]
 
-source_file="res://assets/loot/crowbar.gltf"
-dest_files=["res://.godot/imported/crowbar.gltf-94bb8ed0d3b7b0e5c65132d35073bde0.scn"]
+source_file="res://assets/loot/crowbar.glb"
+dest_files=["res://.godot/imported/crowbar.glb-b929d7763d32c2a22a3687e8449d54fd.scn"]
 
 [params]
 

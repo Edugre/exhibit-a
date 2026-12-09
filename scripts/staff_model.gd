@@ -1,69 +1,51 @@
 extends "res://scripts/guard_model.gd"
-## A night staff member, as seen (docs/boss_and_staff.md). PLACEHOLDER LOOK until the staff get a
-## character of their own: the player body, washed out to a pale grey-green so nobody mistakes them for
-## a teammate, with a staff-green cap and a lantern in the right hand. The lantern's beam is the
-## librarian's, with the same reach and angle as their sight, so what you see is what spots you.
-## The lantern swings with the hand, but the beam always points the way they face: it starts at the
-## lantern and is aimed from the body, because it's also their line of sight.
+## A night staff member, as seen (docs/boss_and_staff.md): a museum security guard in a peaked cap and
+## pale-blue uniform (assets/characters/staff.glb), built on the player's skeleton, with a flashlight in the
+## right fist. The flashlight's beam is the librarian's, with the same reach and angle as their sight, so
+## what you see is what spots you. It starts at the lens (the model's flashlight_socket bone) but always
+## points the way they face, because it's also their line of sight; their clips hold the flashlight
+## pointing ahead, so the two agree.
 ## Same states as hers, so the guard logic drives it unchanged. Cosmetic only.
+## When they notice someone (ALERT, from the first flicker of suspicion through the bell ringing) they
+## startle and snap the flashlight up at them (`notice`), then hold it there, free hand up, "hold it" (`aim`).
 
-const UNIFORM := Color(0.62, 0.68, 0.64)
-const CAP := Color(0.16, 0.24, 0.19)
-const LANTERN := Color(1.0, 0.78, 0.48)
-## Clips from the player's rig. Ringing the bell uses the arms-up carry pose.
+const LIGHT_ENERGY := 2.5
+const AIM_ENERGY := 3.5
+## The staff's own clips: idle and walk are the player's with the flashlight held out ahead.
+## Carry is the player's; staff never chase, so it only covers states they don't reach.
 const STAFF_CLIPS := {
-	State.IDLE: &"idle", State.PATROL: &"walk", State.ALERT: &"carry",
-	State.CHASE: &"walk", State.TACKLE: &"carry", State.SHUSH: &"carry",
+	State.IDLE: &"staff_idle", State.PATROL: &"staff_walk", State.ALERT: &"notice",
+	State.CHASE: &"staff_walk", State.TACKLE: &"carry", State.SHUSH: &"carry",
 }
+## Loops once `notice` has played through.
+const AIM_CLIP := &"aim"
 const WALK_STRIDE := 1.6
-## The bone the lantern hangs from, and how far below the hand it hangs (model space, metres).
-const LANTERN_BONE := "hand_r"
-const LANTERN_DROP := 0.1
+const LENS_BONE := "flashlight_socket"
 
 var _beam_socket: Node3D
-var _lantern: Node3D
+var _lens: Node3D
 
 
 func _ready() -> void:
 	_animation_player = find_child("AnimationPlayer", true, false) as AnimationPlayer
-	for clip: StringName in [&"idle", &"walk", &"carry"]:
+	for clip: StringName in [&"staff_idle", &"staff_walk", &"carry", AIM_CLIP]:
 		_animation_player.get_animation(clip).loop_mode = Animation.LOOP_LINEAR
-	_tint("PlayerBody", UNIFORM)
-	_tint("PlayerAccent", CAP)
 
-	_beam_socket = Node3D.new()                # aims the beam ahead (+Y forward); follows the lantern
+	_beam_socket = Node3D.new()                # aims the beam ahead (+Y forward); follows the lens
 	_beam_socket.position = Vector3(0.22, 1.1, -0.3)
 	_beam_socket.rotation_degrees.x = -90.0
 	add_child(_beam_socket)
 	_add_light_to(_beam_socket)
-	flashlight.light_color = LANTERN
-	flashlight.light_energy = 2.5
+	flashlight.light_energy = LIGHT_ENERGY
 
 	var skeleton := find_child("Skeleton3D", true, false) as Skeleton3D
-	var hand := BoneAttachment3D.new()
-	skeleton.add_child(hand)
-	hand.bone_name = LANTERN_BONE
-	_lantern = MeshInstance3D.new()             # the lantern itself, a small warm glow
-	var sphere := SphereMesh.new()
-	sphere.radius = 0.06
-	sphere.height = 0.12
-	var glass := StandardMaterial3D.new()
-	glass.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	glass.albedo_color = LANTERN
-	sphere.material = glass
-	(_lantern as MeshInstance3D).mesh = sphere
-	(_lantern as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	hand.add_child(_lantern)
+	var lens := BoneAttachment3D.new()
+	skeleton.add_child(lens)
+	lens.bone_name = LENS_BONE
+	_lens = lens
 
 	_last_position = global_position
 	_apply_state()
-
-
-func _tint(mesh_name: String, colour: Color) -> void:
-	var mesh := find_child(mesh_name, true, false) as MeshInstance3D
-	var material := mesh.get_active_material(0).duplicate() as BaseMaterial3D
-	material.albedo_color = colour
-	mesh.set_surface_override_material(0, material)
 
 
 func _physics_process(delta: float) -> void:
@@ -73,7 +55,7 @@ func _physics_process(delta: float) -> void:
 	var step := moved.length() if moved.length() < TELEPORT_DISTANCE else 0.0
 	_speed = lerpf(_speed, step / delta, 1.0 - exp(-SPEED_SMOOTHING * delta))
 	_animation_player.speed_scale = _speed / WALK_STRIDE if state == State.PATROL and _speed > MOVING_SPEED else 1.0
-	_hang_lantern()
+	_beam_socket.global_position = _lens.global_position  # only the position follows the hand
 	if _beam.visible:
 		_trim_beam(delta)
 
@@ -82,14 +64,10 @@ func _apply_state() -> void:
 	if not _animation_player:
 		return
 	_animation_player.play(STAFF_CLIPS[state], BLEND_TIME)
-	# The beam shows while they walk their rounds; when they stop to ring, the lantern lights their face.
-	_beam.visible = state == State.IDLE or state == State.PATROL
-	_face_light.visible = state == State.ALERT
-
-
-## Keeps the lantern hanging straight down under the hand, and starts the beam from it.
-## Only the position follows the hand: the beam's aim stays the body's.
-func _hang_lantern() -> void:
-	var hand := _lantern.get_parent() as Node3D
-	_lantern.global_position = hand.global_position + Vector3.DOWN * LANTERN_DROP * global_basis.get_scale().y
-	_beam_socket.global_position = _lantern.global_position
+	var aiming := state == State.ALERT
+	if aiming:
+		_animation_player.queue(AIM_CLIP)
+	# The beam shows on their rounds and stays on, brighter, while they hold it on someone.
+	_beam.visible = state == State.IDLE or state == State.PATROL or aiming
+	flashlight.light_energy = AIM_ENERGY if aiming else LIGHT_ENERGY
+	_face_light.visible = false

@@ -6,13 +6,13 @@ extends Carryable
 ## The host decides who holds it; the MultiplayerSynchronizer copies holder, slot and where it lies.
 ## It's drawn in front of its holder only while it's in their hand, and swings when they pry.
 
-## Held like a first-person crowbar: gripped low on the right, near the chisel end, with the bar rising
-## up and away towards the middle of the view and the claw at the top, curling outwards.
-const GRIP := Vector3(0.34, -0.5, -0.46)  # where the hand would be: right, down and forward from the head
-const BAR_UP := Vector3(-0.52, 0.8, -0.3)   # from the grip towards the claw, in the head's space
-const CURL := Vector3(1.0, 0.25, 0.2)        # roughly the way the claw curls (the bar's +y)
-const GRIP_TO_MIDDLE := 0.26               # the model's origin is the middle of the bar
-const HELD_SCALE := 1.3                    # drawn a little bigger in hand, so it reads as a heavy bar
+## Held like a first-person crowbar: gripped by the tape low on the right (the tape stays in view), with
+## the bar leaning up and away so the claw sits right of the crosshair, its hook curling out and forward.
+const GRIP := Vector3(0.3, -0.25, -0.36)    # where the hand would be: right, down and forward from the head
+const BAR_UP := Vector3(-0.3, 0.6, -0.7)    # from the grip towards the claw, in the head's space
+const CURL := Vector3(0.9, 0.1, -0.5)       # roughly the way the claw curls (the bar's +y)
+const GRIP_TO_MIDDLE := 0.18               # the model's origin is the middle of the bar; the tape is 0.18 below it
+const HELD_SCALE := 1.2                    # drawn a little bigger in hand, so it reads as a heavy bar
 const FALL_LIMIT := -10.0
 
 var _start_transform: Transform3D

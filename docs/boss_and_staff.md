@@ -51,7 +51,7 @@ before the room enters the tree, so the client always has the same guards. Tune 
 | Change | File(s) | Owner |
 |---|---|---|
 | Staff behaviour: extends `Guard`, replaces only the moment she would start a chase | `scripts/staff.gd` (new) | B |
-| Staff look: placeholder (the player body in a pale uniform, with a lantern beam) | `scripts/staff_model.gd`, `scenes/staff_model.tscn`, `scenes/staff.tscn` (new) | B |
+| Staff look: a security guard (peaked cap, pale-blue uniform, `assets/characters/staff.glb`) on the player's skeleton and clips, with a flashlight whose beam is their sight | `scripts/staff_model.gd`, `scenes/staff_model.tscn`, `scenes/staff.tscn` (new) | B |
 | The boss: extends `Guard`, builds her route from the rooms after each build | `scripts/boss.gd` (new) | B |
 | She lives in the museum, not in a room | `scenes/museum.tscn` (one node added) | **A** |
 | Rooms swap their guards for staff | Sculpture Hall, Security Office (B); Laser Corridor (**C**); vault (**A**) | mixed |
@@ -65,6 +65,10 @@ member's ring count is synced, and every peer plays the bell and shows the warni
 
 ## Not decided yet (for the team)
 - Is this HW #4 or HW #5? It is built on its own branch so `main` stays as it is until we choose.
-- The staff's proper look: the placeholder reuses the player body. A real staff character (sculpted,
-  rigged and animated like the librarian) is its own art task.
+- ~~The staff's proper look~~: done. The staff are now their own character, a museum security guard
+  sculpted and baked with the same tools as the player (`assets/characters/source/staff.blend` keeps the
+  build scripts). They share the player's skeleton and carry a modelled flashlight in the right fist. Their
+  clips: `staff_idle` / `staff_walk` (the player's, with the flashlight held out ahead), then `notice`
+  (startle, flashlight snapped up at the intruder) and `aim` (holding it on them, free hand up), played
+  whenever they're suspicious or ringing.
 - Numbers to tune by playing: ring interval, how fast she hurries, how long she searches.
