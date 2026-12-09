@@ -1,5 +1,5 @@
-"""Background Blender job (stretch goal: scoring): six small valuables to pocket, and the crowbar that opens
-the display cases. Run loot_art.py first.
+"""Background Blender job (stretch goal: scoring): six small valuables to pocket. Run loot_art.py first.
+The crowbar that opens the display cases is its own model now (assets/loot/source/crowbar.blend).
 usage: blender -b --factory-startup --python loot_build.py -- <out dir>
 Each sits with its origin at the bottom of its middle, on the surface it lies on; front faces -Y (Godot +Z).
 They're drawn a little larger than life, so they read from a few metres away at night."""
@@ -106,24 +106,8 @@ def dagger():
     return b.object("Dagger", MATS)
 
 
-def crowbar():
-    """A red crowbar: a straight hex bar with a curled claw at one end and a flat chisel at the other.
-    Lies along X; held, the claw points forward."""
-    b = M.Builder()
-    length = 0.62
-    pts = [(-length / 2, 0.0, 0.0), (length / 2 - 0.06, 0.0, 0.0)]
-    for k in range(1, 8):                                       # the claw curls up and back
-        a = k / 7 * math.pi * 0.95
-        pts.append((length / 2 - 0.06 + 0.05 * math.sin(a), 0.0, 0.05 - 0.05 * math.cos(a)))
-    b.tube(pts, 0.012, 0, UV("iron"), segments=6)
-    b.tube(pts[:2], 0.0125, 2, UV("paint"), segments=6)          # red paint on the shaft
-    b.box(0.05, 0.03, 0.008, 0, UV("iron"), M.at(x=-length / 2 - 0.02, z=-0.004, ry=-12))   # chisel end
-    b.box(0.02, 0.016, 0.03, 0, UV("iron"), M.at(x=length / 2 - 0.06 + 0.05, z=0.1))       # the split claw tip
-    return b.object("Crowbar", MATS)
-
-
 for make, name in ((gold_ring, "gold_ring"), (scarab, "scarab"), (laurel, "laurel"), (purse, "purse"),
-                   (owl, "owl"), (dagger, "dagger"), (crowbar, "crowbar")):
+                   (owl, "owl"), (dagger, "dagger")):
     obj = make()
     print(name, len(obj.data.polygons), "faces")
     M.export(obj, OUT / f"{name}.gltf")
