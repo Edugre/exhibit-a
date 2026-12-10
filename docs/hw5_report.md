@@ -8,8 +8,9 @@ Godot 4.7.2 stable (Standard, GDScript), Windows 11.
 
 > **Draft status (delete this box before submitting).** Every ⟦TO FILL⟧ is either a team decision or a result
 > that doesn't exist yet. Fill it only from real sessions and real checks. The brief doesn't accept invented testers or
-> observations. Filled already: the intended experience, P4's Round 1 session, what the HW #4 fixes changed,
-> and the guard path-check results. Sources: `hw5_playtest_log.csv`, `hw5_playtest_kit.md`,
+> observations. Filled already: the intended experience, P4's and P5's Round 1 sessions, what the HW #4 fixes
+> changed, the guard path-check results, and the revisions as built (section 5; their Round 2 results are not
+> in yet). Sources: `hw5_playtest_log.csv`, `hw5_playtest_kit.md`,
 > `hw5_verification_tools.md`, `hw5_release_verification.md`.
 
 ---
@@ -76,26 +77,29 @@ that persisted after a restart and for guard pathing defects. It asked for three
 | Tester / round / build | Task / familiarity | Outcome / measures | Observation / debrief / assistance |
 |---|---|---|---|
 | P4 / R1 (S4, 2026-12-01) / `934f6c7` | Seed 42, book to the van, 4:30 per attempt. New to the game. Partner: a teammate who gave no leading or hints. | Attempt 1 (scored): caught in the Vault room, 1:11 left. Attempt 2 (not scored): won, 1:38 left. Noticed the jammer pop-up (read it aloud) and picked the jammer up; **unaided jammer use: N**. Grid: switches, 10 s, 0 alarms. Charges: 2/2 after the grid and 2/2 at the end. Hints: 1. | Crossed on the pressure pads with the partner and never fired the jammer. Debrief: "[My partner] and I stepped on the pads to keep it open." About the jammer (paraphrase): it appeared to have two uses and helped with lasers. **Assistance:** 1 hint about the vault, given after the grid (off-script; exact words not recorded). |
-| ⟦TO FILL: P5⟧ | | | |
+| P5 / R1 (S5, 2026-12-09) / `934f6c7` | Seed 42, book to the van, 4:30 per attempt. New to the game. Partner: a teammate who followed and gave the hint listed. | Attempt 1 (scored): caught by the librarian in the Gallery, 0:25 left, without opening the vault. Attempt 2 (not scored): won, 0:58 left. Noticed the jammer pop-up on entering the Lobby and picked the jammer up; **unaided jammer use: N**. Grid: switches, 88 s, 0 alarms. Charges: 2/2 after the grid and 2/2 at the end. Hints: 0 on the scored attempt, 1 on attempt 2. | Tried putting the Heel of Achilles on a grid switch as a weight, then asked the partner to stand on it. In the Gallery she tried to solve the plinths with the heel. Debrief (paraphrase): the pop-up and the controls card went too fast to read; she thought the plinths were for an item: "Why would you give me 2 throwables when there are 2 pedestals?" (paraphrase). Suggestions (paraphrase): a crouch for sneaking, a zoom to read labels, hiding places during a chase, clearer loot (she took a display shield for an item), a volume slider. **Assistance:** on attempt 2, at once on entering the Gallery (off-script): "Why don't you try stepping over the pedestal?" |
 | ⟦TO FILL: P6⟧ | | | |
 
-**Q-Balance:** ⟦TO FILL: counts across the three testers, e.g. "x of 3 fired the jammer unaided; y of 3
-finished with both charges"⟧. P4 understood the purpose and the charge limit but crossed on the switches, which
-cost nothing. In this build the grid stays off once the book is taken (`laser_corridor.gd`), so a saved charge
-has no later use.
-**Q-Usability:** ⟦TO FILL: "x of 3 needed a hint about the route or the vault"⟧. P4 needed 1 hint about the vault.
-**Other problems seen:** ⟦TO FILL⟧
+**Q-Balance:** so far 0 of 2 fired the jammer unaided, and 2 of 2 finished with both charges ⟦TO FILL: P6⟧.
+Both understood the purpose and the charge limit but crossed on the switches, which cost nothing. In this build
+the grid stays off once the book is taken (`laser_corridor.gd`), so a saved charge has no later use.
+**Q-Usability:** so far 2 of 2 needed a hint about the vault plates ⟦TO FILL: P6⟧. P5 read the plinths as places
+for the Heel of Achilles, which can spawn in the vault gallery.
+**Other problems seen:** the jammer pop-up and the controls card went before P5 could read them; P5 couldn't tell
+loot from display pieces. ⟦TO FILL: P6⟧
 
 ## 5. Revisions (three evidence-based improvements)
 
-⟦TO FILL: choose from the Round 1 evidence, not ahead of it. At least one balance change and one usability or
-polish change, plus a third distinct one. Two cosmetic changes to the same cue count as one.⟧
+Chosen from P4's and P5's sessions. ⟦TO FILL: check against P6 if that session comes first.⟧ The three graded
+revisions are the first three rows. The rest shipped in the same build from the same sessions' feedback
+(section 8).
 
 | Problem / session evidence | Change / expected effect (area, file, build) | Retest / interpretation |
 |---|---|---|
-| ⟦Balance: e.g. "P4, P5, P6 crossed on the switches and finished with 2/2 charges"⟧ | ⟦Candidate: re-arm the laser grid for the way out (`laser_corridor.gd`), so a saved charge has a use. Expected: pairs keep a charge for the exit, and the first crossing still takes ≤ 15 s.⟧ | ⟦Round 2⟧ |
-| ⟦Usability: e.g. "x of 3 needed a hint about the vault"⟧ | ⟦Candidate: a clearer cue for the route or objective to the vault⟧ | ⟦Round 2⟧ |
-| ⟦Third: candidate, the Sculpture Hall pathing (technical, affects play). Evidence: path check, 14 problems per seed, and the librarian confined to the rooms behind the hall.⟧ | Bench and sign moved out of the guards' way (`sculpture_hall_room.tscn`, PR #74). Expected: the librarian can patrol and chase through the hall. | Path check: 0 problems on 8 seeds; the librarian reaches every room in the soak. ⟦TO FILL: whether Round 2 players were chased through the hall, and the stuck log.⟧ |
+| **Balance.** P4 and P5 crossed on the free floor switches (10 s and 88 s, 0 alarms) and finished with 2/2 charges. A saved charge had no use: the grid stayed off after the book was taken. | **The grid's switches became hidden fuse boxes, and the grid re-arms for the way out.** Each switch is a small box low on the right-hand wall behind a crate (`grid_panel.gd`, `laser_corridor_room.tscn`). Holding E keeps the grid off only while held, so the two-player relay stays. The grid now stays armed after the book is taken, with a notice to both players (`laser_corridor.gd`). One clue to the boxes: a facilities memo in the Lobby. *Expected:* most pairs fire the jammer at the grid on the way in or out, and pairs that find a box spend real time on it. | ⟦Round 2: unaided jammer use, charges after the grid and at the end, way-out method, whether a box was found.⟧ |
+| **Usability.** 2 of 2 needed a hint about the vault plates. P5 read the plinths as places for the Heel of Achilles: "Why would you give me 2 throwables when there are 2 pedestals?" (paraphrase). | **Vault plinths read as standing spots.** Dusty shoe prints on both plinth tops (`vault_room.tscn`, `make_footprints.py`), and the heels never spawn in the vault gallery (`throwable_plan.gd`, `museum_layout.gd`). *Expected:* the plates are found without a hint, and nobody tries to place an item on them. | ⟦Round 2: vault time G − V, hints about the vault, what they tried first.⟧ |
+| **Third (onboarding).** P5 read the controls card at the start but "it passed too fast to read all of it" and never held Tab. | **The controls card stays until the player first moves**, then 4 s more, and the top bar says "Hold Tab: controls" (`hud.gd`). *Expected:* testers read the whole card at the start. | ⟦Round 2: read the card / held Tab.⟧ |
+| HW #4 technical: the Sculpture Hall pathing (path check, 14 problems per seed). | Bench and sign moved out of the guards' way (`sculpture_hall_room.tscn`, PR #74). | Path check: 0 problems on 8 seeds; the librarian reaches every room in the soak. ⟦TO FILL: whether Round 2 players were chased through the hall, and the stuck log.⟧ |
 
 When several changes ship together, the Round 2 comparison can't separate their effects. Say so in section 6.
 
@@ -112,13 +116,19 @@ the same task, seed and measures.⟧
 
 - **Interpretation:** ⟦TO FILL⟧
 - **Limitations:** the returning tester already knows the route and the grid, so faster play alone doesn't show
-  that a change worked. ⟦TO FILL: partner, sample size, changed conditions, anything off-script.⟧
+  that a change worked. Several changes shipped together (section 5 and section 8: the memo, zoom, loot outline,
+  crouch and hiding closets), so Round 2 can't separate their effects; e.g. a faster vault could come from the
+  shoe prints or from the tester remembering it. ⟦TO FILL: partner, sample size, changed conditions, anything off-script.⟧
 
 ## 7. Balance rationale
 
 **Tradeoffs the game keeps** (each with a consequence the player can see):
-- **Jammer now or later:** two charges per heist. Spend one at the grid to skip the switch hand-off, or save
-  it. ⟦TO FILL: how the balance revision changes the value of saving a charge.⟧
+- **Jammer now or later:** two charges per heist. Spend one at the grid on the way in, or save it for the way
+  out, now that the grid re-arms once the book is taken. The free alternative is a hidden fuse box: it costs
+  time to find, and one player has to stand holding it while the other crosses. ⟦TO FILL: whether Round 2
+  pairs saved a charge for the exit.⟧
+- **Hide or run:** a closet hides you from the librarian, but if she's right behind you she saw which door it
+  was and pulls you out (`guard.gd`, `HIDDEN_GIVE_UP`). The one carrying the book can't hide.
 - **Crack a case or not:** a case holds $1,500–$5,000 (small loot is $150–$500). But breaking one makes noise
   heard within 10 m, and the librarian hears it from anywhere and comes.
 - **Who carries the book:** it takes both hands. The carrier can't throw or use a gadget, so the partner has
@@ -137,6 +147,11 @@ the noise radii, and the librarian's chase speed (4.5 m/s, between sneaking at 2
 - **Feedback for refused actions:** ⟦TO FILL: e.g. a full hotbar, or a case without the crowbar.⟧
 - **Cues that rely only on colour or sound, and their second cue:** ⟦TO FILL: plate lamps, laser on/off, the
   alert state, "She's coming…".⟧
+- **Changes from Round 1 feedback beyond section 5** (P5's suggestions, same build): a zoom on right click to
+  read plaques and the memo; a gold rim on loot while aimed at, so loot reads apart from display pieces; a crouch
+  while sneaking (view and body); a hiding closet in every room; "Laser grid: power cut" under the top bar for
+  everyone in the Hall of Arms while a fuse box is held. The volume sliders P4 and P5 asked for had already
+  shipped after the baseline (in-game settings, PR #82).
 - **Intentional omissions:** staff reuse the player body. ⟦TO FILL: anything else.⟧
 
 ## 9. Verification and performance

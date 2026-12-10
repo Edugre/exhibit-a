@@ -108,7 +108,7 @@ func build() -> void:
 		for spot in spot_counts[i]:
 			if not used.has(spot):
 				free.append(spot)
-		throwable_rooms.append([_throwable_spots_of(paths[i]), free])
+		throwable_rooms.append([_throwable_spots_of(paths[i]), free, paths[i] != RoomCatalog.VAULT])
 	var coin_spots := _plaza.get_node(^"CoinSpots").get_children()
 	var throwables := ThrowablePlan.pick(throwable_rooms, coin_spots.size(), last_seed)
 	var plaza_coins := PackedVector3Array()

@@ -1,0 +1,104 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/grid_panel.gd" id="1_panel"]
+[ext_resource type="Script" path="res://scripts/room_tone.gd" id="2_tone"]
+[ext_resource type="AudioStream" path="res://assets/interior/sounds/amb_fluorescent.wav" id="3_buzz"]
+[ext_resource type="AudioStream" path="res://assets/exterior/stamp.wav" id="4_clunk"]
+
+[sub_resource type="BoxShape3D" id="Shape_aim"]
+size = Vector3(0.42, 0.5, 0.16)
+
+[sub_resource type="StandardMaterial3D" id="Material_metal"]
+albedo_color = Color(0.21, 0.24, 0.23, 1)
+metallic = 0.5
+roughness = 0.65
+
+[sub_resource type="BoxMesh" id="Mesh_box"]
+material = SubResource("Material_metal")
+size = Vector3(0.32, 0.42, 0.1)
+
+[sub_resource type="StandardMaterial3D" id="Material_door"]
+albedo_color = Color(0.17, 0.19, 0.18, 1)
+metallic = 0.45
+roughness = 0.7
+
+[sub_resource type="BoxMesh" id="Mesh_door"]
+material = SubResource("Material_door")
+size = Vector3(0.28, 0.38, 0.012)
+
+[sub_resource type="StandardMaterial3D" id="Material_handle"]
+albedo_color = Color(0.06, 0.06, 0.06, 1)
+roughness = 0.5
+
+[sub_resource type="BoxMesh" id="Mesh_handle"]
+material = SubResource("Material_handle")
+size = Vector3(0.025, 0.13, 0.025)
+
+[sub_resource type="StandardMaterial3D" id="Material_grip"]
+albedo_color = Color(0.55, 0.08, 0.06, 1)
+roughness = 0.55
+
+[sub_resource type="BoxMesh" id="Mesh_grip"]
+material = SubResource("Material_grip")
+size = Vector3(0.04, 0.035, 0.04)
+
+[sub_resource type="StandardMaterial3D" id="Material_lamp"]
+emission_enabled = true
+emission_energy_multiplier = 0.4
+
+[sub_resource type="SphereMesh" id="Mesh_lamp"]
+material = SubResource("Material_lamp")
+radius = 0.012
+height = 0.024
+
+[sub_resource type="SceneReplicationConfig" id="Sync_pressed"]
+properties/0/path = NodePath(".:is_pressed")
+properties/0/spawn = true
+properties/0/replication_mode = 2
+
+[node name="GridPanel" type="StaticBody3D"]
+editor_description = "The laser grid's hidden fuse box (HW5). Front (+Z) faces the room; its back (z = -0.05) goes flat on the wall. Hold E on it to keep the grid unpowered. It runs grid_panel.gd; no glow and no hint bubble on purpose. The aim box is a little bigger than the box, so it's fair to aim at once found."
+script = ExtResource("1_panel")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.02)
+shape = SubResource("Shape_aim")
+
+[node name="Box" type="MeshInstance3D" parent="."]
+mesh = SubResource("Mesh_box")
+
+[node name="Door" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.056)
+mesh = SubResource("Mesh_door")
+
+[node name="Lever" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.07, -0.04, 0.07)
+
+[node name="Handle" type="MeshInstance3D" parent="Lever"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.065, 0)
+mesh = SubResource("Mesh_handle")
+
+[node name="Grip" type="MeshInstance3D" parent="Lever"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.13, 0)
+mesh = SubResource("Mesh_grip")
+
+[node name="Lamp" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.09, 0.14, 0.065)
+mesh = SubResource("Mesh_lamp")
+
+[node name="Buzz" type="Node3D" parent="."]
+script = ExtResource("2_tone")
+loop = ExtResource("3_buzz")
+loop_volume_db = -26.0
+pitch = 1.4
+reach = 2.5
+
+[node name="Clunk" type="AudioStreamPlayer3D" parent="."]
+stream = ExtResource("4_clunk")
+volume_db = -10.0
+pitch_scale = 0.7
+max_distance = 12.0
+bus = &"Effects"
+
+[node name="MultiplayerSynchronizer" type="MultiplayerSynchronizer" parent="."]
+replication_config = SubResource("Sync_pressed")

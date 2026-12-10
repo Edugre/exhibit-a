@@ -34,6 +34,7 @@
 [ext_resource type="PackedScene" path="res://scenes/props/wall_vent.tscn" id="p15_wall_vent"]
 [ext_resource type="PackedScene" path="res://scenes/props/threshold_scuff.tscn" id="p61_scuff"]
 [ext_resource type="PackedScene" path="res://scenes/ambient/dust_motes.tscn" id="p51_dust"]
+[ext_resource type="PackedScene" path="res://scenes/hiding_closet.tscn" id="hw5_closet"]
 
 [sub_resource type="NavigationMesh" id="NavigationMesh_room"]
 geometry_parsed_geometry_type = 1
@@ -238,7 +239,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 3.6, 0, -2.6)
 [node name="ThrowableSpots" type="Node3D" parent="."]
 
 [node name="Spot1" type="Marker3D" parent="ThrowableSpots"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 4.3, 0.2, -1.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.9, 0.2, -1.2)
 
 [node name="LampSouth" type="OmniLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 3.5, -2.8)
@@ -351,3 +352,7 @@ transform = Transform3D(0.766044, 0, -0.642788, 0, 1, 0, 0.642788, 0, 0.766044, 
 
 [node name="Spot3" type="Marker3D" parent="LootSpots"]
 transform = Transform3D(0.34202, 0, 0.939693, 0, 1, 0, -0.939693, 0, 0.34202, 4.95, 0.7, -10.2)
+
+[node name="HidingCloset" parent="NavigationRegion3D/Props" instance=ExtResource("hw5_closet")]
+editor_description = "HW5: a closet one player can hide in during a chase (HidingSpot), against the entry wall, right of the door, door to the room. Placed from a clearance search: 1.4 m clear in front of the door and off the guard's patrol line."
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 4.5, 0, -1.25)

@@ -40,6 +40,7 @@
 [ext_resource type="PackedScene" path="res://scenes/props/wall_vent.tscn" id="p15_wall_vent"]
 [ext_resource type="PackedScene" path="res://scenes/props/threshold_scuff.tscn" id="p61_scuff"]
 [ext_resource type="Script" path="res://scripts/item_hint.gd" id="hint_script"]
+[ext_resource type="PackedScene" path="res://scenes/hiding_closet.tscn" id="hw5_closet"]
 
 [sub_resource type="NavigationMesh" id="NavigationMesh_room"]
 geometry_parsed_geometry_type = 1
@@ -471,3 +472,7 @@ title = "Twin plate"
 text = "Its twin is behind the bookcases. Press both within 2 s of each other to open the exit. You can't see each other: count down out loud, then step on together. The lamps over the exit show each press."
 height = 0.9
 icon_source = NodePath("../../NavigationRegion3D/Props/PlateEast/Model")
+
+[node name="HidingCloset" parent="NavigationRegion3D/Props" instance=ExtResource("hw5_closet")]
+editor_description = "HW5: a closet one player can hide in during a chase (HidingSpot), against the west wall at the far end, door to the room. Placed from a clearance search: 1.4 m clear in front of the door and off the guard's patrol line."
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -4.75, 0, -9.75)

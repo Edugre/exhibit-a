@@ -33,6 +33,7 @@
 [ext_resource type="Script" path="res://scripts/ambient/failing_light.gd" id="p5_failing"]
 [ext_resource type="PackedScene" path="res://scenes/props/threshold_scuff.tscn" id="p61_scuff"]
 [ext_resource type="PackedScene" path="res://scenes/props/ceiling_fan.tscn" id="p54_fan"]
+[ext_resource type="PackedScene" path="res://scenes/hiding_closet.tscn" id="hw5_closet"]
 
 [sub_resource type="NavigationMesh" id="NavigationMesh_room"]
 geometry_parsed_geometry_type = 1
@@ -237,7 +238,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0.2, 0, -9.8)
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -4.3, 0.2, -1)
 
 [node name="Spot2" type="Marker3D" parent="ThrowableSpots"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 4.4, 0.2, -10.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.9, 0.2, -10.9)
 
 [node name="LampSouth" type="OmniLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 3.5, -3)
@@ -358,3 +359,7 @@ transform = Transform3D(0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.939693, -2
 
 [node name="Spot3" type="Marker3D" parent="LootSpots"]
 transform = Transform3D(-0.766044, 0, 0.642788, 0, 1, 0, -0.642788, 0, -0.766044, -4.85, 1.4, -2.3)
+
+[node name="HidingCloset" parent="NavigationRegion3D/Props" instance=ExtResource("hw5_closet")]
+editor_description = "HW5: a closet one player can hide in during a chase (HidingSpot), against the exit wall in the east corner, door to the room. Placed from a clearance search: 1.4 m clear in front of the door and off the guard's patrol line."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.25, 0, -10.75)

@@ -3,7 +3,9 @@ extends CanvasLayer
 ## Only reads GameState; the one thing it asks for is a restart. Loot calls toast() on whoever pockets it.
 
 const TOAST_SECONDS := 2.2
-const CARD_AT_START := 8.0  # seconds the controls card stays up when a heist begins
+## The controls card stays up when a heist begins until the player first moves, then this many seconds more.
+## (HW5: P5 read it at the start but it went before she'd finished; a fixed 8 s timer ran out while reading.)
+const CARD_AFTER_MOVE := 4.0
 ## Time running out is shown by size and motion, not by colour alone: under a minute the timer grows, under
 ## 30 s it also pulses, and each mark gets one message over the hotbar.
 const LOW_TIME := 60.0
@@ -30,9 +32,15 @@ var _loot_label: Label
 var _toast: Label
 var _toast_note: Label
 var _toast_left := 0.0
+## A one-line state under the top bar that lasts only while someone keeps asking for it (show_status), like
+## "Laser grid: power cut" while a fuse box is held. Time.get_ticks_msec() of the last ask.
+var _status: Label
+var _status_asked_at := -100000
+const STATUS_HOLD_MS := 150
 var _card: ControlsCard
 var _card_hint: Label
 var _card_left := 0.0
+var _card_until_move := false  # the heist began and this player hasn't moved yet: the card stays
 var _waiting_text := ""  # the scene's "Waiting for your partner…"
 var _join_hint := ""     # host only: where the partner can join from another computer
 var _join_hint_ready := false
@@ -48,6 +56,7 @@ func _ready() -> void:
 	top_bar.add_child(_loot_label)
 	top_bar.move_child(_loot_label, artifact_label.get_index() + 1)
 	_build_toast()
+	_build_status()
 	_card = ControlsCard.new()
 	_card.visible = false
 	add_child(_card)
@@ -56,8 +65,8 @@ func _ready() -> void:
 	_waiting_text = waiting_label.text
 	waiting_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER  # it's two lines for the host
 	_card_hint = Label.new()
-	_card_hint.text = "Tab: controls"
-	_card_hint.modulate = Color(1, 1, 1, 0.6)
+	_card_hint.text = "Hold Tab: controls"
+	_card_hint.modulate = Color(1, 1, 1, 0.85)
 	top_bar.add_child(_card_hint)
 	restart_button.pressed.connect(GameState.request_restart)
 	_add_quit_button()
@@ -93,9 +102,19 @@ func _process(_delta: float) -> void:
 		_toast.visible = _toast_left > 0.0
 	alert_label.text = "ALERT!" if GameState.guard_alerted else "Quiet"
 	alert_label.modulate = Color(1.0, 0.3, 0.3) if GameState.guard_alerted else Color.WHITE
+	if _card_until_move and _player_moved():
+		_card_until_move = false
+		_card_left = CARD_AFTER_MOVE
+	_status.visible = GameState.phase == GameState.Phase.PLAYING \
+		and Time.get_ticks_msec() - _status_asked_at < STATUS_HOLD_MS
 	_card_left = maxf(_card_left - get_process_delta_time(), 0.0)
 	var playing := GameState.phase == GameState.Phase.PLAYING and not _watching_getaway
-	_card.visible = playing and (_card_left > 0.0 or Input.is_action_pressed("show_controls"))
+	_card.visible = playing and (_card_until_move or _card_left > 0.0 or Input.is_action_pressed("show_controls"))
+
+
+func _player_moved() -> bool:
+	return Input.get_vector("move_left", "move_right", "move_forward", "move_back") != Vector2.ZERO \
+		or Input.is_action_pressed("jump")
 
 
 func _on_phase_changed(phase: GameState.Phase) -> void:
@@ -127,7 +146,7 @@ func _on_phase_changed(phase: GameState.Phase) -> void:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE  # so the Restart button can be clicked
 	elif phase == GameState.Phase.PLAYING:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED  # the card may have left the mouse free
-		_card_left = CARD_AT_START  # every heist starts with the job and the keys on screen
+		_card_until_move = true  # every heist starts with the job and the keys on screen
 	_last_phase = phase
 
 
@@ -248,6 +267,29 @@ func toast(text: String, note: String = "") -> void:
 	_toast_left = TOAST_SECONDS
 	_toast.modulate.a = 1.0
 	_toast.visible = true
+
+
+## Shows `text` under the top bar for as long as the caller keeps calling this (every physics step is fine).
+func show_status(text: String) -> void:
+	_status.text = text
+	_status_asked_at = Time.get_ticks_msec()
+
+
+func _build_status() -> void:
+	_status = Label.new()
+	_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_status.add_theme_font_size_override("font_size", 18)
+	_status.add_theme_color_override("font_color", Color(0.6, 0.95, 0.7))
+	_status.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))
+	_status.add_theme_constant_override("outline_size", 5)
+	_status.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_status.visible = false
+	add_child(_status)
+	_status.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	_status.offset_top = 44.0
+	_status.offset_bottom = 70.0
+	_status.offset_left = -300.0
+	_status.offset_right = 300.0
 
 
 func _build_toast() -> void:
