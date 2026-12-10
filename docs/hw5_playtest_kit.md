@@ -17,18 +17,37 @@ book out, and should understand why they were caught or why a risk paid off.
 **☐ TEAM CALL: confirm both questions.** They're drafted from P4's session and the HW4 report.
 
 - **Q-Balance: is the Signal Jammer a limited resource players spend on purpose?**
-  P4 read the pop-up, picked the jammer up and understood its two charges, but crossed on the switches and
-  finished with 2/2 charges. In this build the grid stays off once the book is taken (`laser_corridor.gd`),
-  so a saved charge is never useful.
+  Round 1: P4 and P5 both picked the jammer up and knew it had two uses, but crossed on the floor switches and
+  finished with 2/2 charges. In the baseline the grid stays off once the book is taken, so a saved charge is
+  never useful.
 - **Q-Usability: can a new pair find the objective and the route to it without help?**
-  P4 needed a hint about the vault. In HW4, S1 "weren't sure where the book was".
+  Round 1: P4 and P5 both needed a hint about the vault plates. P5 read the plinths as places for the Heel of
+  Achilles. In HW4, S1 "weren't sure where the book was".
 
 ## 2. Builds
 
 | Round | Tag | Commit | Notes |
 |---|---|---|---|
 | Round 1 (baseline) | `hw5-baseline` | `934f6c7` | The build P4 played. **No code changes until all Round 1 sessions are done.** |
-| Round 2 (revised) | `hw5-revised` | (fill in) | The baseline plus the three revisions. Tag it before the first Round 2 session. |
+| Round 2 (revised) | `hw5-revised` | (fill in) | The baseline plus the revisions in section 2.1. Tag it before the first Round 2 session. |
+
+### 2.1 What changed for Round 2
+
+What a facilitator needs to know to watch for it. **Don't tell testers any of this.**
+
+| Change | What it looks like in play | Why (Round 1 evidence) |
+|---|---|---|
+| **Grid switches are hidden fuse boxes** (balance) | No floor pads in the Hall of Arms. A small grey box sits low on the right-hand wall, behind a crate, on each side of the grid. Hold E on it and the grid is off only while you hold. | P4 and P5 crossed on the free floor switches and never fired the jammer. |
+| **Grid re-arms for the way out** (balance) | When the book is taken, both players see "The laser grid is back online". The grid is on again on the way back. | A saved charge had no use, because the grid stayed off after the book was taken. |
+| **A memo in the Lobby** | Pinned to the wall behind the ticket desk: where the fuse boxes are. It needs the zoom to read from the floor. | The fuse boxes are hidden on purpose; the memo is the one fair clue. |
+| **Vault plinths read as standing spots** (usability) | Dusty shoe prints on top of both plinths. No Heel of Achilles ever spawns in the vault gallery. | P4 and P5 needed a vault hint; P5 tried to put the heel on a plinth. |
+| **Controls card stays until you move** (usability) | The card is up until the player first moves, then 4 s more. "Hold Tab: controls" in the top bar. | P5: it went too fast to read. |
+| **Zoom on right click** | Holding right click zooms in. | P5 asked for a way to read labels and look at artifacts. |
+| **Loot outline** | Loot gets a gold rim while aimed at. Props don't. | P5 took a display shield for something to take. |
+| **Sneak crouches** | Ctrl lowers the view and crouches the body. | P5: sneaking didn't look like crouching. |
+| **Hiding closets** | One tall louvred closet per room. E to get in, E to get out. The librarian can't see you inside, but if she's right behind you she pulls you out. | P5 asked for somewhere to hide during a chase. |
+
+Several of these ship together, so Round 2 can't separate their effects. Say so in the report.
 
 Write the tag **and** the commit in every log row. Check before each session: `git log -1 --oneline` on the
 machine that hosts.
@@ -98,6 +117,8 @@ moment below. Seconds between two moments = the earlier reading − the later re
 
 **Lobby (start → entering the Hall of Arms):**
 - Did they read the controls card at the start, or hold **Tab** later? (who)
+- Round 2: did anyone read the **memo** behind the ticket desk (walked up to it, or zoomed in on it)? Who,
+  and what did they say? Did they use the **zoom** anywhere? Don't point either out.
 - The jammer's pop-up appears over the ticket desk the first time each player walks into the Lobby, for about
   6 s. Did they look at it, stop, read it aloud or mention it? (who) Don't point it out.
 - Who picked up the jammer, and at what timer reading? Anything said about the jammer, the pop-up, the hotbar
@@ -106,10 +127,13 @@ moment below. Seconds between two moments = the earlier reading − the later re
 **Hall of Arms, way in (Q-Balance):**
 - **T1:** timer when the first player enters the Hall of Arms. **T2:** timer when **both** are past the grid.
   Grid time = T1 − T2.
-- What they tried first (switches / walked at the beams / jammer / talked it over).
+- What they tried first (switches / walked at the beams / jammer / talked it over / Round 2: searched the
+  room).
+- Round 2: did anyone **find a fuse box**? Which one, timer reading, and how (after the memo, by searching,
+  by chance). Did the one across find the far box to bring the partner over?
 - **Alarms:** tally each walk into live beams.
-- **Method:** switches / jammer / both / didn't get past. If they jam: who fired, and did **both** cross in the
-  6 s?
+- **Method:** switches (Round 2: fuse boxes) / jammer / both / didn't get past. If they jam: who fired, and did
+  **both** cross in the 6 s?
 - Anything said about charges or saving the jammer: their words, marked **before** or **after** firing.
 - **Charges left** after the grid (2/2, 1/2, 0/2).
 
@@ -118,12 +142,13 @@ moment below. Seconds between two moments = the earlier reading − the later re
   at once). Vault time = G − V.
 - Where they looked and what they tried before finding the plates. Hints given here, and what about.
 
-**Way out (Round 2 only, if the revised build re-arms the grid):**
+**Way out (Round 2: the revised build re-arms the grid):**
 - Charges left when they reach the grid with the book. **Return method:** switches / jammer / both / didn't.
   Return grid time and alarms (same T1/T2 rule). Who carried the book. Catches on the way out.
 
 **Rest of the run (light notes):** each catch (timer, room, who caught them, whether a bell came first);
-charges at the end; outcome and time left.
+charges at the end; outcome and time left. Round 2: did anyone **hide in a closet**? When, from whom, and did
+it work (she searched and left, or pulled them out)? Did anyone crouch on purpose?
 
 **If the game crashes or blocks play:** write down what happened and when, fix it, and run a fresh session.
 Don't report gameplay results from a blocked run, but do log the attempt.
@@ -168,6 +193,8 @@ vault ones if they might come back (section 3).
 | **Charges left** after the grid / at the end | _ / 2 , _ / 2 |
 | **Vault time** G − V | ___ − ___ = ___ s |
 | Way out (Round 2): charges at the grid, method, time, alarms | |
+| Round 2: memo read (who) / zoom used / fuse box found (which, timer, how) | |
+| Round 2: hid in a closet (when, from whom, outcome) | |
 | **Hints** (count; each: timer, exact words, what about, on/off-script) | |
 | Neutral prompts | |
 | Final outcome and time left | |

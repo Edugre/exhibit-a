@@ -28,6 +28,9 @@ const CHASE_VIEW_DISTANCE := 12.0
 const CHASE_VIEW_HALF_ANGLE := 35.0
 const DETECT_TIME := 0.6          # seconds of continuous sight before a chase starts
 const LOSE_SIGHT_TIME := 2.0      # seconds out of sight before the guard gives up
+## Seconds she keeps coming after the one she's chasing steps into a closet (HidingSpot). Get to them in that
+## time and she saw which door it was, and pulls them out; after it she searches where she last saw them.
+const HIDDEN_GIVE_UP := 0.6
 const CATCH_DISTANCE := 1.2
 const CATCH_HEIGHT := 2.0         # she can pull someone down off a crate, not off a terrace
 ## A patrol point counts as reachable if a path ends this close to it (markers sit on the floor, the
@@ -221,7 +224,8 @@ func _chase(delta: float, seen: Node3D) -> void:
 		_last_seen = seen.global_position
 		_lost_sight_timer = 0.0
 	else:
-		_lost_sight_timer += delta
+		var hiding: bool = is_instance_valid(_target) and _target.is_hiding()
+		_lost_sight_timer += delta * (LOSE_SIGHT_TIME / HIDDEN_GIVE_UP if hiding else 1.0)
 		if _lost_sight_timer >= LOSE_SIGHT_TIME:
 			_investigate_at(_last_seen)  # go check where they were last seen
 			return
@@ -322,6 +326,8 @@ func _find_visible_player() -> Node3D:
 	var best_distance := INF
 
 	for player: Node3D in get_tree().get_nodes_in_group("players"):
+		if player.is_hiding():
+			continue  # in a closet (HidingSpot): out of sight, though she may still know where they went
 		if not chasing and player != _watched and player.is_posing_as_statue():
 			continue  # one more statue, unless she was already watching them
 		var chest := player.global_position + Vector3.UP * 1.2

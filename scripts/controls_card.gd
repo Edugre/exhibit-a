@@ -8,9 +8,10 @@ const OBJECTIVE := "Steal the Last Book of Alexandria from the vault and get it 
 const CONTROLS := [
 	["Move / look", "W A S D / mouse"],
 	["Jump / sneak", "Space / Ctrl"],
-	["Pick up, pocket loot, drop the book", "E"],
+	["Pick up, pocket loot, drop the book, hide in a closet", "E"],
 	["Pick a hotbar slot", "1 – 4 / mouse wheel"],
 	["Use what's in your hand", "Left click"],
+	["Zoom in, to read a label or look closer", "Hold right click"],
 	["Fire the jammer from anywhere", "Q"],
 	["Put down what's in your hand", "G"],
 	["Show this card", "Hold Tab"],

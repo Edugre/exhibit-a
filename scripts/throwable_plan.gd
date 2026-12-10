@@ -8,8 +8,10 @@ extends RefCounted
 ##   1. Every run has HEELS heels and COINS coins (fewer only if there aren't enough spots).
 ##   2. Indoor spots are each room's ThrowableSpots, plus the LootSpots LootPlan left empty this run.
 ##      Outdoor spots are the plaza's CoinSpots, by the fountains and the ambrosia cart.
-##   3. Heels only go indoors: they're drawn first, from the indoor spots. Coins are drawn from what's left
-##      indoors together with the outdoor spots, so a coin may turn up on the plaza.
+##   3. Heels only go indoors: they're drawn first, from the indoor spots, skipping the rooms that don't take
+##      heels (the vault gallery: in P4 and P5's Round 1 sessions a heel beside its two plinths read as part of
+##      the plinth puzzle). Coins are drawn from what's left indoors together with the outdoor spots, so a coin
+##      may turn up on the plaza.
 ##   Both draws are our Fisher–Yates on the run's seed (offset, so they don't follow the loot or room draws).
 ## The gadgets aren't part of this: they always wait in the getaway van (TrojanVan).
 
@@ -32,7 +34,7 @@ const DROP := Vector3(0.0, 0.12, 0.0)
 
 
 ## `rooms` holds, for each room in run order, [ThrowableSpots count, PackedInt32Array of the LootSpots
-## left empty]. `plaza_spots` is how many CoinSpots the plaza has.
+## left empty, and optionally whether heels may go there (true if left out)]. `plaza_spots` is how many CoinSpots the plaza has.
 ## Returns {"rooms": for each room a list of [marker group, spot index, kind] (plain Arrays, so they travel
 ## in spawn data), "plaza": PackedInt32Array of the plaza spots that get a coin}.
 static func pick(rooms: Array, plaza_spots: int, seed_value: int) -> Dictionary:
@@ -53,15 +55,19 @@ static func pick(rooms: Array, plaza_spots: int, seed_value: int) -> Dictionary:
 		plan_rooms.append([])
 	var plaza := PackedInt32Array()
 
-	# 1. Heels, indoors only
+	# 1. Heels, indoors only, in the shuffled order, passing over the spots in rooms that don't take heels
 	var order := RoomOrder.shuffled(_indices(indoor.size()), rng)
-	var heels := mini(HEELS, order.size())
-	for n in heels:
-		var spot: Array = indoor[order[n]]
-		plan_rooms[spot[0]].append([spot[1], spot[2], HEEL])
+	var left := PackedInt32Array()
+	var heels := 0
+	for index in order:
+		var spot: Array = indoor[index]
+		if heels < HEELS and _takes_heels(rooms[spot[0]]):
+			plan_rooms[spot[0]].append([spot[1], spot[2], HEEL])
+			heels += 1
+		else:
+			left.append(index)
 
 	# 2. Coins, from the indoor spots left and the plaza (plaza spots are numbered after the indoor ones)
-	var left := order.slice(heels)
 	var pool := PackedInt32Array(left)
 	for i in plaza_spots:
 		pool.append(indoor.size() + i)
@@ -75,6 +81,10 @@ static func pick(rooms: Array, plaza_spots: int, seed_value: int) -> Dictionary:
 			plan_rooms[spot[0]].append([spot[1], spot[2], COIN])
 
 	return {"rooms": plan_rooms, "plaza": plaza}
+
+
+static func _takes_heels(room: Array) -> bool:
+	return room.size() < 3 or bool(room[2])
 
 
 static func _indices(count: int) -> PackedInt32Array:

@@ -13,6 +13,13 @@ const DROP_PROMPT := "Press E to drop"
 ## teammate's model are drawn between steps. Only what's seen moves; the body and its sync don't change.
 const GLIDE_SPEED := 22.0
 const SNAP_DISTANCE := 3.0
+## The first-person view drops this far while sneaking (HW5: P5 asked for a crouch), eased in and out.
+const CROUCH_VIEW_DROP := 0.45
+const CROUCH_VIEW_SPEED := 4.0
+## Holding right click narrows the view to this share of the player's field of view, to read plaques and look
+## at things up close (HW5: P5 asked for it). The mouse slows by the same share, so aiming stays steady.
+const ZOOM_FOV_SCALE := 0.4
+const ZOOM_SPEED := 10.0
 
 ## Accent colour, picked by the host and set before this node enters the tree.
 var variant: int = 0
@@ -20,6 +27,8 @@ var variant: int = 0
 ## Which hotbar slot is in hand (0 to Carryable.SLOTS - 1). This player's own choice, synced like their
 ## movement; what's in each slot is the host's (see Hotbar).
 @export var selected_slot := 0
+## Holding the sneak key. This player's own body, synced like their movement, so the partner sees them crouch.
+@export var sneaking := false
 
 @onready var head: Node3D = $Head
 @onready var camera: Camera3D = $Head/Camera3D
@@ -30,11 +39,16 @@ var variant: int = 0
 
 var current_interactable: Node = null
 var holding: bool = false
+## Authority only: a hold-to-use thing (one with release_hold(), like the GridPanel) this player is keeping
+## E held on. Let go of E, or look away from it, and the host is told to stop counting the hold.
+var _held_target: Node = null
 var _view_from: Vector3
 var _view_to: Vector3
 var _head_offset: Vector3
 var _model_at: Vector3
 var _model_offset: Vector3
+var _crouch_view := 0.0  # authority only: how far the view has dropped, 0 to CROUCH_VIEW_DROP
+var _zoom := 1.0  # authority only: the share of the field of view shown, 1 (none) to ZOOM_FOV_SCALE
 
 
 func _enter_tree() -> void:
@@ -61,7 +75,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		var turn := MOUSE_SENSITIVITY * GameSettings.sensitivity()  # the player's own choice, from the settings
+		var turn := MOUSE_SENSITIVITY * GameSettings.sensitivity() * _zoom  # the player's own choice, from the settings
 		rotate_y(-event.relative.x * turn)
 		head.rotate_x(-event.relative.y * turn * (-1.0 if GameSettings.invert_y() else 1.0))
 		head.rotation.x = clampf(head.rotation.x, deg_to_rad(-89.0), deg_to_rad(89.0))
@@ -71,6 +85,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_tree().get_first_node_in_group("artifact").request_drop()
 	elif event.is_action_pressed("interact") and current_interactable != null:
 		_request_interact.rpc_id(1, current_interactable.get_path())
+		if current_interactable.has_method("release_hold"):
+			_held_target = current_interactable
 	elif event.is_action_pressed("ui_cancel"):
 		var pause_menu := get_tree().get_first_node_in_group("pause_menu") as PauseMenu
 		if pause_menu and _heist_is_open():
@@ -84,10 +100,16 @@ func _unhandled_input(event: InputEvent) -> void:
 func _process(delta: float) -> void:
 	_glide_between_steps(delta)
 
-	# You only vanish from your own view while you're looking out through this body.
+	# You only vanish from your own view while you're looking out through this body. In a closet you're
+	# out of everyone's sight (HidingSpot), so the partner doesn't see a body poking through the doors.
+	var hiding := is_hiding()
 	if is_multiplayer_authority():
-		model.visible = not camera.current
-		camera.fov = GameSettings.fov()  # follows the settings slider at once
+		model.visible = not camera.current and not hiding
+		var zooming := Input.is_action_pressed("zoom") and _heist_is_open() and not _pause_menu_open()
+		_zoom = move_toward(_zoom, ZOOM_FOV_SCALE if zooming else 1.0, ZOOM_SPEED * delta)
+		camera.fov = GameSettings.fov() * _zoom  # follows the settings slider at once
+	else:
+		model.visible = not hiding
 
 	# The host owns who holds the artifact; every peer just shows it.
 	holding = GameState.artifact_state == GameState.ArtifactState.CARRIED and GameState.artifact_holder == name.to_int()
@@ -96,6 +118,7 @@ func _process(delta: float) -> void:
 
 	# Every peer can see for itself who's on a plinth, so being a statue needs no network traffic.
 	model.statue = not holding and not _hand_full() and _is_on_plinth()
+	model.crouching = sneaking
 
 
 ## While the end card is up, the mouse belongs to its Restart button.
@@ -144,7 +167,8 @@ func _hand_full() -> bool:
 func _glide_between_steps(delta: float) -> void:
 	if is_multiplayer_authority():
 		var between := _view_from.lerp(_view_to, Engine.get_physics_interpolation_fraction())
-		head.global_position = between + global_basis * _head_offset
+		_crouch_view = move_toward(_crouch_view, CROUCH_VIEW_DROP if sneaking else 0.0, CROUCH_VIEW_SPEED * delta)
+		head.global_position = between + global_basis * (_head_offset - Vector3(0.0, _crouch_view, 0.0))
 		return
 	_model_at = _model_at.lerp(global_position, 1.0 - exp(-GLIDE_SPEED * delta))
 	if _model_at.distance_to(global_position) > SNAP_DISTANCE:
@@ -168,10 +192,12 @@ func _physics_process(delta: float) -> void:
 	if not is_on_floor():
 		velocity += get_gravity() * delta
 
-	var free_to_move := _heist_is_open() and not _pause_menu_open()  # you stop where you are behind the menu
+	# You stop where you are behind the menu, and stand still in a closet (E gets you out).
+	var free_to_move := _heist_is_open() and not _pause_menu_open() and not is_hiding()
 	if free_to_move and Input.is_action_just_pressed("jump") and is_on_floor():
 		velocity.y = JUMP_VELOCITY
 
+	sneaking = free_to_move and Input.is_action_pressed("sneak")
 	var speed := SNEAK_SPEED if Input.is_action_pressed("sneak") else WALK_SPEED
 	var input_dir := Input.get_vector("move_left", "move_right", "move_forward", "move_back") if free_to_move else Vector2.ZERO
 	var direction := (transform.basis * Vector3(input_dir.x, 0.0, input_dir.y)).normalized()
@@ -198,7 +224,11 @@ func _update_interact_target() -> void:
 		if collider and collider.is_in_group("interactable"):
 			new_target = collider
 
+	if new_target != current_interactable:
+		_set_aimed(current_interactable, false)
+		_set_aimed(new_target, true)
 	current_interactable = new_target
+	_check_held_target()
 	var pry := not holding and current_interactable == null and hotbar.pry_target() != null
 	interact_prompt.visible = holding or current_interactable != null or pry
 	interact_prompt.text = DROP_PROMPT if holding else INTERACT_PROMPT
@@ -209,6 +239,37 @@ func _update_interact_target() -> void:
 	if not holding and current_interactable is Carryable and hotbar.is_full():
 		interact_prompt.text = Hotbar.FULL_TEXT
 		
+## Things that answer being looked at (loot's rim) are told, on this peer only.
+func _set_aimed(target: Node, on: bool) -> void:
+	if target != null and is_instance_valid(target) and target.has_method("set_aimed"):
+		target.set_aimed(on)
+
+
+## Ends a hold once E is up, the aim has left the thing, or the thing is gone (a restart rebuilds the rooms).
+func _check_held_target() -> void:
+	if _held_target == null:
+		return
+	if not is_instance_valid(_held_target):
+		_held_target = null
+		return
+	if _held_target == current_interactable and Input.is_action_pressed("interact") and not _pause_menu_open():
+		return
+	_request_release.rpc_id(1, _held_target.get_path())
+	_held_target = null
+
+
+@rpc("any_peer", "call_local", "reliable")
+func _request_release(target_path: NodePath) -> void:
+	if not multiplayer.is_server():
+		return
+	var sender_id := multiplayer.get_remote_sender_id()
+	if sender_id != name.to_int():
+		return
+	var target := get_node_or_null(target_path)
+	if target != null and target.has_method("release_hold"):
+		target.release_hold(sender_id)
+
+
 @rpc("any_peer", "call_local", "reliable")
 func _request_interact(target_path: NodePath) -> void:
 	if not multiplayer.is_server():
@@ -229,6 +290,23 @@ func _request_interact(target_path: NodePath) -> void:
 		return
 
 	target.interact(sender_id)
+
+## In a HidingSpot closet right now. Every peer can tell: the closet's occupant is synced.
+func is_hiding() -> bool:
+	return HidingSpot.is_peer_hidden(get_tree(), name.to_int())
+
+
+## Host → owner: step into or out of a closet (HidingSpot). Like teleport, but the hotbar is left alone and
+## the body turns to face out of the door.
+@rpc("any_peer", "call_local", "reliable")
+func move_to(to: Vector3, facing: float) -> void:
+	if multiplayer.get_remote_sender_id() != 1:
+		return  # only the host moves players
+	global_position = to
+	velocity = Vector3.ZERO
+	rotation.y = facing
+	reset_view_smoothing()
+
 
 ## Host → owner: move this player (used on restart). The owner applies it,
 ## and the synchronizer carries the new position to everyone.

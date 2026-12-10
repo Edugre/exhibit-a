@@ -15,6 +15,8 @@ const SPEED_SMOOTHING := 12.0
 const TELEPORT_DISTANCE := 1.0
 const MARBLE := preload("res://assets/plates/statue_marble.tres")
 const STATUE_POSE := &"carry"
+## How fast the sneak crouch eases in and out: CrouchModifier's influence, per second (0.2 s all the way).
+const CROUCH_EASE := 5.0
 
 ## All eight share the same perceived lightness, so no colour is easier to spot than another.
 ## The host hands these out in order, so neighbours in this list should look the most
@@ -52,6 +54,9 @@ var statue: bool = false:
 			(find_child(mesh_name, true, false) as MeshInstance3D).material_override = MARBLE if statue else null
 		_apply_pose()
 
+## Crouched while they sneak (the player's synced `sneaking`). A statue stands up straight whatever.
+var crouching: bool = false
+
 ## Follows the carry_socket bone, so a carried object stays in this player's arms.
 var carry_anchor: BoneAttachment3D
 
@@ -60,6 +65,7 @@ var _animation_player: AnimationPlayer
 var _last_position: Vector3
 var _speed: float = 0.0
 var _walking: bool = false
+var _crouch: CrouchModifier
 
 
 func _ready() -> void:
@@ -71,9 +77,14 @@ func _ready() -> void:
 	for clip: StringName in [&"idle", &"walk", &"carry", &"carry_walk"]:
 		_animation_player.get_animation(clip).loop_mode = Animation.LOOP_LINEAR
 
+	var skeleton := find_child("Skeleton3D", true, false) as Skeleton3D
 	carry_anchor = BoneAttachment3D.new()
-	(find_child("Skeleton3D", true, false) as Skeleton3D).add_child(carry_anchor)
+	skeleton.add_child(carry_anchor)
 	carry_anchor.bone_name = "carry_socket"
+	_crouch = CrouchModifier.new()
+	_crouch.influence = 0.0
+	_crouch.active = false
+	skeleton.add_child(_crouch)
 
 	_last_position = global_position
 	_apply_variant()
@@ -97,6 +108,10 @@ func _physics_process(delta: float) -> void:
 		_walking = walking
 		_apply_pose()
 	_animation_player.speed_scale = _speed / WALK_STRIDE if _walking else 1.0
+
+	var target := 1.0 if crouching and not statue else 0.0
+	_crouch.influence = move_toward(_crouch.influence, target, CROUCH_EASE * delta)
+	_crouch.active = _crouch.influence > 0.0
 
 
 func _apply_variant() -> void:

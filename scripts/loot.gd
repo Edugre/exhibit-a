@@ -33,6 +33,13 @@ const GLINT_TIME := 0.45
 
 var _glint: Sprite3D
 var _glint_clock := 0.0
+var _aimed := false
+
+## A gold rim drawn around the model while this player aims at it (HW5: P5 took a display piece for something
+## to take; loot now answers being looked at, and the props don't). Local to whoever aims: nothing is synced.
+static var _outline: StandardMaterial3D
+const OUTLINE_GROW := 0.006
+const OUTLINE_COLOUR := Color(1.0, 0.82, 0.4)
 
 
 func _ready() -> void:
@@ -93,6 +100,26 @@ func interact(peer_id: int) -> void:
 		_pocketed()
 	else:
 		_pocketed.rpc_id(peer_id)
+
+
+## Called by the local player when their aim lands on it or leaves it.
+func set_aimed(on: bool) -> void:
+	if on == _aimed:
+		return
+	_aimed = on
+	for mesh: MeshInstance3D in find_children("*", "MeshInstance3D", true, false):
+		mesh.material_overlay = _outline_material() if on else null
+
+
+static func _outline_material() -> StandardMaterial3D:
+	if _outline == null:
+		_outline = StandardMaterial3D.new()
+		_outline.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		_outline.cull_mode = BaseMaterial3D.CULL_FRONT  # only the grown back faces show, as a rim
+		_outline.grow = true
+		_outline.grow_amount = OUTLINE_GROW
+		_outline.albedo_color = OUTLINE_COLOUR
+	return _outline
 
 
 ## What the interact prompt says while you look at it.

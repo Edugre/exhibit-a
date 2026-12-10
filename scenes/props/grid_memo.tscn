@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/interior/memo/grid_memo.png" id="1_memo"]
+
+[sub_resource type="StandardMaterial3D" id="Material_memo"]
+albedo_texture = ExtResource("1_memo")
+roughness = 0.9
+emission_enabled = true
+emission_texture = ExtResource("1_memo")
+emission_energy_multiplier = 0.15
+
+[sub_resource type="QuadMesh" id="Mesh_memo"]
+material = SubResource("Material_memo")
+size = Vector2(0.3, 0.424)
+
+[node name="GridMemo" type="MeshInstance3D"]
+editor_description = "HW5: the facilities memo about the Hall of Arms' hidden fuse boxes (assets/interior/memo/source/make_grid_memo.py). Front (+Z) faces the room; hang it 1 cm off a wall. Art only, no collision. Small on purpose: it takes the zoom (hold right click) to read it from across the room. A little emission so it can be read in the shade."
+mesh = SubResource("Mesh_memo")
+cast_shadow = 0
