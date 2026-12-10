@@ -18,6 +18,9 @@ const ICON_PX := 128
 const ICON_ANGLE := Vector3(-0.7, 0.7, 0.0)  # how every icon sits; none of them turn
 const FULL_TEXT := "Hotbar full: drop something [G]"
 const PRY_TEXT := "Left click: pry it open (loud!)"
+## Aimed at a shut case without the crowbar in hand (HW #5 audit B1: it used to say nothing).
+const PICK_CROWBAR_TEXT := "Pick the crowbar [%d] to pry it open"
+const LOCKED_TEXT := "Locked. A crowbar would open it"
 const PRY_REACH := 2.6  # metres from the player to the middle of the case
 
 const BG := Color(0.06, 0.05, 0.04, 0.62)
@@ -96,11 +99,26 @@ func _use_hand() -> void:
 func pry_target() -> DisplayCase:
 	if not (in_hand() is Crowbar):
 		return null
+	return aimed_case()
+
+
+## Owner: the unbroken display case this player is aimed at, whatever's in hand, or null.
+func aimed_case() -> DisplayCase:
 	var ray := player.get_node(^"Head/Camera3D/InteractRay") as RayCast3D
 	if not ray.is_colliding():
 		return null
 	var case := DisplayCase.of(ray.get_collider() as Node)
 	return case if case != null and not case.broken else null
+
+
+## Owner: what to say when aimed at a shut case without the crowbar in hand, or "" if not aimed at one.
+func locked_case_text() -> String:
+	if in_hand() is Crowbar or aimed_case() == null:
+		return ""
+	for item in Carryable.held_by(get_tree(), player.name.to_int()):
+		if item is Crowbar:
+			return PICK_CROWBAR_TEXT % (item.slot + 1)
+	return LOCKED_TEXT
 
 
 func _process(delta: float) -> void:

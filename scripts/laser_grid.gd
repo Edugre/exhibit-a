@@ -29,6 +29,8 @@ const POST_SIZE := 0.12
 ## Sounds (asset item P4.5): a hum while the beams are on, and a zap when someone walks into them.
 const HUM := preload("res://assets/interior/sounds/amb_laser_hum.wav")
 const ZAP := preload("res://assets/interior/sounds/sfx_laser_zap.wav")
+const TRIPPED_TEXT := "Laser alarm tripped!"
+const TRIPPED_NOTE := "The guards nearby heard it."
 ## The look (asset item P2.1): emitter posts, built for a 2.4 m grid and stretched to fit, and the beam shader.
 const POST := preload("res://assets/interior/laser/laser_post.gltf")
 const POST_BUILT_HEIGHT := 2.4
@@ -178,11 +180,15 @@ func _spark(at: Vector3) -> void:
 	sparks.emitting = true
 	get_tree().create_timer(1.2).timeout.connect(sparks.queue_free)
 
-## A short flare on every screen when someone sets it off.
+## A short flare on every screen when someone sets it off, and a line over the hotbar, so the alarm reads
+## without the sound (HW #5 audit A5).
 @rpc("authority", "call_local", "reliable")
 func _flash() -> void:
 	_set_beam_intensity(3.0)
 	_zap.play()
+	var hud := get_tree().get_first_node_in_group("hud")
+	if hud:
+		hud.toast(TRIPPED_TEXT, TRIPPED_NOTE)
 	create_tween().tween_method(_set_beam_intensity, 3.0, 1.0, 0.4)
 
 

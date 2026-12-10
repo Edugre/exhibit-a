@@ -9,6 +9,7 @@ const MOUSE_SENSITIVITY := 0.002
 const INTERACT_RANGE := 4.0
 const INTERACT_PROMPT := "Press E to interact"
 const DROP_PROMPT := "Press E to drop"
+const HIDDEN_STATUS := "Hidden in the closet: guards can't see you"
 ## Physics runs 60 times a second, far less often than a fast screen draws, so the camera and a
 ## teammate's model are drawn between steps. Only what's seen moves; the body and its sync don't change.
 const GLIDE_SPEED := 22.0
@@ -102,7 +103,9 @@ func _process(delta: float) -> void:
 
 	# You only vanish from your own view while you're looking out through this body. In a closet you're
 	# out of everyone's sight (HidingSpot), so the partner doesn't see a body poking through the doors.
-	var hiding := is_hiding()
+	# During the getaway the thieves are in the van (HW #4's "model glitch during the escape": the getaway
+	# camera showed your own first-person body, and the bay's floor goes when the van drives off).
+	var hiding := is_hiding() or GameState.phase == GameState.Phase.WON
 	if is_multiplayer_authority():
 		model.visible = not camera.current and not hiding
 		var zooming := Input.is_action_pressed("zoom") and _heist_is_open() and not _pause_menu_open()
@@ -193,7 +196,10 @@ func _physics_process(delta: float) -> void:
 		velocity += get_gravity() * delta
 
 	# You stop where you are behind the menu, and stand still in a closet (E gets you out).
-	var free_to_move := _heist_is_open() and not _pause_menu_open() and not is_hiding()
+	var hidden := is_hiding()
+	var free_to_move := _heist_is_open() and not _pause_menu_open() and not hidden
+	if hidden:
+		_show_hidden_status()
 	if free_to_move and Input.is_action_just_pressed("jump") and is_on_floor():
 		velocity.y = JUMP_VELOCITY
 
@@ -230,15 +236,25 @@ func _update_interact_target() -> void:
 	current_interactable = new_target
 	_check_held_target()
 	var pry := not holding and current_interactable == null and hotbar.pry_target() != null
-	interact_prompt.visible = holding or current_interactable != null or pry
+	var locked := "" if holding or current_interactable != null or pry else hotbar.locked_case_text()
+	interact_prompt.visible = holding or current_interactable != null or pry or not locked.is_empty()
 	interact_prompt.text = DROP_PROMPT if holding else INTERACT_PROMPT
 	if not holding and current_interactable != null and current_interactable.has_method("prompt"):
 		interact_prompt.text = current_interactable.prompt()
 	if pry:
 		interact_prompt.text = Hotbar.PRY_TEXT
+	if not locked.is_empty():
+		interact_prompt.text = locked
 	if not holding and current_interactable is Carryable and hotbar.is_full():
 		interact_prompt.text = Hotbar.FULL_TEXT
 		
+## In a closet your own screen says so: being hidden isn't shown only by the view through the slats.
+func _show_hidden_status() -> void:
+	var hud := get_tree().get_first_node_in_group("hud")
+	if hud:
+		hud.show_status(HIDDEN_STATUS)
+
+
 ## Things that answer being looked at (loot's rim) are told, on this peer only.
 func _set_aimed(target: Node, on: bool) -> void:
 	if target != null and is_instance_valid(target) and target.has_method("set_aimed"):

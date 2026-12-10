@@ -35,6 +35,11 @@ var _dropped: Transform3D
 @onready var museum: MuseumLayout = get_tree().get_first_node_in_group("museum")
 
 
+## What the interact prompt says while it's aimed at (HW #5 audit C1).
+func prompt() -> String:
+	return "Press E to take the book (both hands)"
+
+
 func _process(_delta: float) -> void:
 	var state := GameState.artifact_state
 	var holder := players.get_node_or_null(str(GameState.artifact_holder))

@@ -41,6 +41,7 @@ replication_config = SubResource("Sync_pickup")
 
 [node name="Hint" type="Node3D" parent="."]
 script = ExtResource("hint_script")
+stay_until_read = true
 title = "Signal Jammer"
 text = "E: pick up.  Q or left click: shuts off nearby laser grids for 6 s.  2 charges."
 height = 0.45
