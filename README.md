@@ -242,12 +242,11 @@ The game picks Low, Medium or High for each computer and steps down by itself if
 - If the host quits, the client is sent back to the main menu; the session can't continue without the host.
 - There are two throwables, the heel and the fountain coins. Laser grids are the only thing the Signal Jammer can switch off so far.
 - The whole game takes place at night.
-- Bugs found in our playtests, to fix in HW #5:
-  - After a Restart, a player keeps the items that were in their hotbar.
-  - The librarian can get stuck in the library puzzle, and on frames while chasing.
-  - The night staff's animations break when they see a player.
-  - The player model sometimes glitches during the escape.
-- There is no volume setting, and no music during a chase.
+- Bugs found in our HW #4 playtests, and where they stand in HW #5:
+  - After a Restart, a player kept the items that were in their hotbar. Fixed: a restart empties every hotbar.
+  - The librarian could get stuck in the library puzzle, and on frames while chasing. Fixed for the rooms the guard path check covers (0 problems on 8 seeds); still to confirm in play.
+  - The night staff's animations broke when they saw a player. The staff now have their own model with a clip for every state (notice, then aim the flashlight); not seen in the HW #5 sessions.
+  - The player model sometimes glitched during the escape. Likely cause: the getaway camera showed your own first-person body, and the van's bay floor goes when it drives off. Both thieves are now hidden during the getaway; still to confirm in play.
 
 ## Asset credits
 - Player and guard characters (`assets/characters/`): made for this project in Blender. Editable sources are in `assets/characters/source/`.

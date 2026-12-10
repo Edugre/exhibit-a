@@ -88,3 +88,23 @@ Round 1 runs on `hw5-baseline`, so nothing here changes it. Two options for the 
   limitations.
 
 ⟦TEAM CALL: which findings to fix, and when.⟧
+
+---
+
+## Status on 2026-12-10 (`hw5/round2-fixes`)
+
+Code changes, checked headless only; confirm each in the smoke test.
+
+| # | Status |
+|---|---|
+| A1 | Done before this date: the gem dims and swells as well as changing colour. |
+| A5 | Done: "Laser alarm tripped!" on both screens (`laser_grid.gd`). |
+| A9 | Done before this date: the timer grows and pulses under 1:00. |
+| B1 | Done: "Pick the crowbar [n] to pry it open" / "Locked. A crowbar would open it" (`hotbar.gd`, `player.gd`). |
+| B6 | Done in Round 2 revisions: shoe prints on the plinths, no heels in the vault (PR #86). |
+| C1 | Done: "Press E to take: <name>"; the book says "(both hands)" (`carryable.gd`, `artifact.gd`). |
+| C2, C3, C4, C7 | Done before this date. |
+| C5 | Partly: a closet shows "Hidden in the closet" under the top bar; sneaking now crouches the view and body. |
+| D1 | Out of date: staff have their own model (PR #81). |
+| D2 | Staff: every state plays an existing clip (headless check). Escape: both thieves are hidden during the getaway. Both to confirm in play. |
+

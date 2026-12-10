@@ -10,7 +10,7 @@ extends Node3D
 ## heist, if hint bubbles are on in the settings (GameSettings). Outside any room (the gadgets on the getaway
 ## van's bench) it pops up instead once your player comes within `reach` metres of it. It's drawn over
 ## everything, walls included, so it shows where the item is even when it's out of sight. It goes after show_time seconds on screen, sooner
-## once it's been read, and for good under a Carryable once someone picks the item up. A restart rebuilds
+## once it's been read (or, with stay_until_read, not before it's read: see there), and for good under a Carryable once someone picks the item up. A restart rebuilds
 ## the rooms, so every hint shows again in a new run; a hint outside the rooms (the van isn't rebuilt) just
 ## goes quiet instead of freeing itself, and wakes again at the start of the next heist.
 ##
@@ -30,6 +30,8 @@ const NEAR := 4.0
 const MIN_SCALE := 0.6
 ## Under the HUD and the hotbar.
 const LAYER := 0
+## Outside a room, an unread stay_until_read bubble fades once you're this many times `reach` away.
+const AWAY_FACTOR := 2.0
 
 ## First line, the name of the thing.
 @export var title := "Item"
@@ -39,6 +41,10 @@ const LAYER := 0
 @export var height := 0.6
 ## Seconds the bubble stays up, counted only while it's on screen and not being read.
 @export var show_time := 15.0
+## On: the bubble doesn't time out before it's been read (HW #5 Round 2, P5: "it went too fast to read").
+## It waits until it's read or the item is picked up; walk away (out of its room, or past AWAY_FACTOR × reach
+## outside one) and it fades, to pop up again when you come back.
+@export var stay_until_read := false
 ## Outside a room: how near your player has to come before it pops up, in metres.
 @export var reach := 6.0
 ## The model drawn inside the bubble. Left empty: the parent's Model child. Neither: a question mark.
@@ -92,6 +98,10 @@ func _process(delta: float) -> void:
 	_read_for = 0.0
 	if _was_read:
 		_life = minf(_life, AFTER_READ)
+	elif stay_until_read:
+		if _walked_away():
+			_put_away()
+		return
 	if on_screen:
 		_life -= delta
 		if _life <= 0.0:
@@ -114,6 +124,18 @@ func _leave() -> void:
 	_leaving = true
 	_bubble.set_aimed(false)
 	_bubble.fade_out().finished.connect(_retire)
+
+
+## Fades an unread bubble for now; it pops up again the next time _should_pop_up() holds.
+func _put_away() -> void:
+	_leaving = true
+	_bubble.set_aimed(false)
+	_bubble.fade_out().finished.connect(func() -> void:
+		if _bubble != null:
+			_bubble.get_parent().queue_free()  # its CanvasLayer
+			_bubble = null
+		_leaving = false
+		_wait = SETTLE)
 
 
 ## Done for this run. In a room, which a restart rebuilds, that's for good; outside one, until next heist.
@@ -178,6 +200,16 @@ func _should_pop_up() -> bool:
 	if _room == null:
 		return me.global_position.distance_to(global_position) <= reach
 	return _room.contains_point(me.global_position)
+
+
+## stay_until_read: has this peer's player left the hint behind?
+func _walked_away() -> bool:
+	var me := _my_player()
+	if me == null:
+		return false
+	if _room == null:
+		return me.global_position.distance_to(global_position) > reach * AWAY_FACTOR
+	return not _room.contains_point(me.global_position)
 
 
 ## This peer's own player, or null before it's spawned.

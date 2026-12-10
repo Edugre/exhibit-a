@@ -28,6 +28,11 @@ func _enter_tree() -> void:
 	add_to_group("carryables")
 
 
+## What the interact prompt says while it's aimed at: names the thing (HW #5 audit C1).
+func prompt() -> String:
+	return "Press E to take: %s" % display_name
+
+
 ## Subclasses react to being picked up or let go (hide a collider, a model...).
 func _holder_changed() -> void:
 	pass

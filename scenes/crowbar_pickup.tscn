@@ -39,6 +39,7 @@ replication_config = SubResource("Sync_pickup")
 
 [node name="Hint" type="Node3D" parent="."]
 script = ExtResource("hint_script")
+stay_until_read = true
 title = "Crowbar"
 text = "E: pick up.  Left click a display case to pry it open and pocket the loot.  Loud: the librarian comes running."
 height = 0.5

@@ -144,15 +144,27 @@ the noise radii, and the librarian's chase speed (4.5 m/s, between sneaking at 2
 
 - **Readable goals, controls, state and end states:** ⟦TO FILL: walk-through results: the objective card, the
   controls on Tab, the top bar, prompts, the end card.⟧
-- **Feedback for refused actions:** ⟦TO FILL: e.g. a full hotbar, or a case without the crowbar.⟧
-- **Cues that rely only on colour or sound, and their second cue:** ⟦TO FILL: plate lamps, laser on/off, the
-  alert state, "She's coming…".⟧
+- **Feedback for refused actions** (from the code; ⟦TO FILL: confirm in the smoke test⟧): a full hotbar says
+  "Hotbar full: drop something [G]"; the jammer says "Jammer empty", "Nothing to jam in range" or "You don't have
+  the jammer"; carrying the book dims the hotbar with "Both hands on the book"; a taken closet says "Someone's
+  already in there". A shut display case used to say nothing without the crowbar in hand. Now it says
+  "Pick the crowbar [n] to pry it open" or "Locked. A crowbar would open it". Pickups name what they are
+  ("Press E to take: Signal Jammer"; the book: "… (both hands)") instead of "Press E to interact".
+- **Cues that rely only on colour or sound, and their second cue** (from the code; ⟦TO FILL: confirm in the
+  smoke test⟧): plate gems change brightness and size as well as red → green; the fuse box lamp brightens and
+  its lever swings down; a bell or a broken case shows "She's coming…"; a chase shows "ALERT!"; the grid going
+  back on shows "The laser grid is back online"; tripping the grid now shows "Laser alarm tripped!" (it was
+  sound and a flash only); while a fuse box is held, the Hall of Arms shows "Laser grid: power cut"; in a
+  closet your screen says "Hidden in the closet"; under 1:00 the timer grows and pulses.
 - **Changes from Round 1 feedback beyond section 5** (P5's suggestions, same build): a zoom on right click to
   read plaques and the memo; a gold rim on loot while aimed at, so loot reads apart from display pieces; a crouch
   while sneaking (view and body); a hiding closet in every room; "Laser grid: power cut" under the top bar for
   everyone in the Hall of Arms while a fuse box is held. The volume sliders P4 and P5 asked for had already
   shipped after the baseline (in-game settings, PR #82).
-- **Intentional omissions:** staff reuse the player body. ⟦TO FILL: anything else.⟧
+- **Hint bubbles wait to be read:** the jammer's and the crowbar's bubbles no longer time out unread (P5: "it
+  went too fast"). They stay until read or picked up, fade if you walk away, and come back when you return.
+- **Intentional omissions:** ⟦TO FILL⟧ (the staff no longer reuse the player body: they have their own
+  security-guard model since PR #81).
 
 ## 9. Verification and performance
 

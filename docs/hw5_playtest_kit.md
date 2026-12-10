@@ -45,6 +45,8 @@ What a facilitator needs to know to watch for it. **Don't tell testers any of th
 | **Zoom on right click** | Holding right click zooms in. | P5 asked for a way to read labels and look at artifacts. |
 | **Loot outline** | Loot gets a gold rim while aimed at. Props don't. | P5 took a display shield for something to take. |
 | **Sneak crouches** | Ctrl lowers the view and crouches the body. | P5: sneaking didn't look like crouching. |
+| **Hint bubbles wait to be read** | The jammer's and crowbar's bubbles (they're in the van now, not on the ticket desk) stay until read or picked up, and come back if you walk off and return. | P5: the pop-up went too fast to read. |
+| **Clearer prompts** | Pickups name themselves ("Press E to take: Signal Jammer"). A shut case says you need the crowbar. Tripping the grid shows "Laser alarm tripped!". | Audit findings B1, C1, A5. |
 | **Hiding closets** | One tall louvred closet per room. E to get in, E to get out. The librarian can't see you inside, but if she's right behind you she pulls you out. | P5 asked for somewhere to hide during a chase. |
 
 Several of these ship together, so Round 2 can't separate their effects. Say so in the report.
