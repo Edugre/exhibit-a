@@ -17,6 +17,8 @@ func _ready() -> void:
 
 
 func _on_plate_changed(_pressed: bool) -> void:
+	if not is_inside_tree():
+		return  # a vault on its way out (a restart): its plates let go as it leaves
 	if not multiplayer.is_server() or GameState.phase != GameState.Phase.PLAYING:
 		return
 	elif is_solved:
