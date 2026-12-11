@@ -29,7 +29,7 @@ book out, and should understand why they were caught or why a risk paid off.
 | Round | Tag | Commit | Notes |
 |---|---|---|---|
 | Round 1 (baseline) | `hw5-baseline` | `934f6c7` | The build P4 played. **No code changes until all Round 1 sessions are done.** |
-| Round 2 (revised) | `hw5-revised` | (fill in) | The baseline plus the revisions in section 2.1. Tag it before the first Round 2 session. |
+| Round 2 (revised) | `hw5-revised` | `49a2046` | The baseline plus the revisions in section 2.1 (PRs #86 and #87). Tagged 2026-12-10. |
 
 ### 2.1 What changed for Round 2
 
