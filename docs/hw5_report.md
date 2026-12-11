@@ -1,14 +1,14 @@
 # Exhibit A: HW #5 final design and testing report
 
 **Team:** Eduardo Goncalvez (6526311), Alex Waisman (6529880), Jonathan Serrano (6524435)
-**Builds:** baseline `hw5-baseline` = `934f6c7` (2026-12-01) · revised `hw5-revised` = ⟦TO FILL⟧ · release `hw5-final` = ⟦TO FILL⟧.
+**Builds:** baseline `hw5-baseline` = `934f6c7` (2026-12-01) · revised `hw5-revised` = `49a2046` (2026-12-10) · release `hw5-final` = ⟦TO FILL⟧.
 Godot 4.7.2 stable (Standard, GDScript), Windows 11.
 **Continuity:** the same approved concept (two-player online co-op museum heist), team and technology path
 (Godot 4.7.2, GDScript, host-authoritative ENet) as HW #3 and HW #4.
 
 > **Draft status (delete this box before submitting).** Every ⟦TO FILL⟧ is either a team decision or a result
 > that doesn't exist yet. Fill it only from real sessions and real checks. The brief doesn't accept invented testers or
-> observations. Filled already: the intended experience, P4's and P5's Round 1 sessions, what the HW #4 fixes
+> observations. Filled already: the intended experience, all five Round 1 testers (P4–P8, four sessions), what the HW #4 fixes
 > changed, the guard path-check results, and the revisions as built (section 5; their Round 2 results are not
 > in yet). Sources: `hw5_playtest_log.csv`, `hw5_playtest_kit.md`,
 > `hw5_verification_tools.md`, `hw5_release_verification.md`.
@@ -54,7 +54,7 @@ that persisted after a restart and for guard pathing defects. It asked for three
 
 ⟦TO FILL: team confirms both questions (kit §1).⟧
 
-- **Build:** Round 1 on `hw5-baseline` (`934f6c7`); Round 2 on `hw5-revised`. Every log row records the tag
+- **Build:** Round 1 on `hw5-baseline` (`934f6c7`); Round 2 on `hw5-revised` (`49a2046`). Every log row records the tag
   and the commit.
 - **Task and limit:** the full heist on room seed 42 (Lobby → Hall of Arms (Laser Corridor) → Sculpture Hall
   → Security Office → Gallery + Vault), the book delivered to the van. Each attempt ends at a win, a catch or
@@ -76,30 +76,45 @@ that persisted after a restart and for guard pathing defects. It asked for three
 
 | Tester / round / build | Task / familiarity | Outcome / measures | Observation / debrief / assistance |
 |---|---|---|---|
-| P4 / R1 (S4, 2026-12-01) / `934f6c7` | Seed 42, book to the van, 4:30 per attempt. New to the game. Partner: a teammate who gave no leading or hints. | Attempt 1 (scored): caught in the Vault room, 1:11 left. Attempt 2 (not scored): won, 1:38 left. Noticed the jammer pop-up (read it aloud) and picked the jammer up; **unaided jammer use: N**. Grid: switches, 10 s, 0 alarms. Charges: 2/2 after the grid and 2/2 at the end. Hints: 1. | Crossed on the pressure pads with the partner and never fired the jammer. Debrief: "[My partner] and I stepped on the pads to keep it open." About the jammer (paraphrase): it appeared to have two uses and helped with lasers. **Assistance:** 1 hint about the vault, given after the grid (off-script; exact words not recorded). |
+| P4 / R1 (S4, 2026-12-01) / `934f6c7` | Seed 42, book to the van, 4:30 per attempt. New to the game. Partner: a teammate who gave no leading or hints. | Attempt 1 (scored): caught by the librarian in the Gallery, 1:11 left, without opening the vault. Attempt 2 (not scored): won, 1:38 left. Noticed the jammer pop-up (read it aloud) and picked the jammer up; **unaided jammer use: N**. Grid: switches, 20 s, 0 alarms. Charges: 2/2 after the grid and 2/2 at the end. Hints: 0 on the scored attempt, 1 on attempt 2. | Stepped on a pad, then asked the partner to cross and press the other one; never fired the jammer. In the Gallery he looked around for a way to open the door and didn't try the Heel of Achilles. Debrief: "[My partner] and I stepped on the pads to keep it open." About the jammer (paraphrase): it appeared to have two uses and was for the lasers; he expected it to shut the grid off but found no need to use it. He wasn't sure what to do in the Gallery to open the vault (paraphrase). **Assistance:** on attempt 2, at about 2:05 (off-script; exact words not recorded), about the vault. |
 | P5 / R1 (S5, 2026-12-09) / `934f6c7` | Seed 42, book to the van, 4:30 per attempt. New to the game. Partner: a teammate who followed and gave the hint listed. | Attempt 1 (scored): caught by the librarian in the Gallery, 0:25 left, without opening the vault. Attempt 2 (not scored): won, 0:58 left. Noticed the jammer pop-up on entering the Lobby and picked the jammer up; **unaided jammer use: N**. Grid: switches, 88 s, 0 alarms. Charges: 2/2 after the grid and 2/2 at the end. Hints: 0 on the scored attempt, 1 on attempt 2. | Tried putting the Heel of Achilles on a grid switch as a weight, then asked the partner to stand on it. In the Gallery she tried to solve the plinths with the heel. Debrief (paraphrase): the pop-up and the controls card went too fast to read; she thought the plinths were for an item: "Why would you give me 2 throwables when there are 2 pedestals?" (paraphrase). Suggestions (paraphrase): a crouch for sneaking, a zoom to read labels, hiding places during a chase, clearer loot (she took a display shield for an item), a volume slider. **Assistance:** on attempt 2, at once on entering the Gallery (off-script): "Why don't you try stepping over the pedestal?" |
-| ⟦TO FILL: P6⟧ | | | |
+| P6 / R1 (S6, 2026-12-10) / `934f6c7` | Seed 42, book to the van, 4:30 per attempt. New to the game. Partner: a teammate who followed and gave the hint listed. Session and debrief in Spanish (she doesn't speak English); her answers are the teammate's translation. | Attempt 1 (scored): caught by the librarian in the Gallery, 0:55 left, without opening the vault. Attempt 2 (not scored): won, 0:01 left. Read all the controls (in the menu before joining); stopped at the jammer pop-up and picked the jammer up; **unaided jammer use: N**. Grid: switches, 54 s, 0 alarms. Charges: 2/2 after the grid and 2/2 at the end. Hints: 0 on the scored attempt, 1 on attempt 2. | Stepped on one plate without knowing there was a second, tried a coin as a weight, then asked the partner to cross. In the Gallery she tried the Heel of Achilles on the plinths, as P5 did. On attempt 2 she asked whether the jammer could open the vault, and the librarian got stuck between objects in the Sculpture Hall and couldn't chase her. Debrief (paraphrase, translated): first thought boxes or a coin would hold the plates down; thought the jammer was for cameras or stunning guards, maybe the lasers; felt lost in the Gallery. Suggestions (paraphrase): Spanish and other languages, character customization, a crosshair, a crouch, a bigger pick-up range for loot. **Assistance:** on attempt 2 at 0:35, about the vault plates (off-script: 30 s after entering the Gallery). |
+| P7 / R1 (S7, 2026-12-10) / `934f6c7` | Seed 42, book to the van, 4:30 per attempt. New to the game. Partner: P8, another outside tester; no teammate. The facilitator watched their stream and translated from Spanish. | Attempt 1 (scored): P7 caught by the librarian in the Gallery, 0:17 left, without opening the vault. Attempt 2 (not scored): won, 1:46 left. Read the controls in the menu and at the start; picked the jammer up and noticed its 2 charges from the hotbar; **unaided jammer use at the grid: N**. Grid: switches, 15 s, 0 alarms. Charges: 2/2 after the grid and 2/2 at the end. Hints: 0. | Stepped on a plate and asked P8 to take the other. Tried the jammer on the Security Office camera monitors: nothing happened and no charge was used. Found the vault plates unaided from the plinth's red light, but was caught while P8 got onto the other one. On attempt 2 he fired the jammer at the grid at once (7 s, 1/2 left). Looking up continuously flipped his camera over. Debrief (paraphrase, translated): thought the jammer was for cameras, like the Signal Jammer perk in Call of Duty; called the plinth's red light "a good design decision". Took a small artifact for the objective. **Assistance:** none. |
+| P8 / R1 (S7, 2026-12-10) / `934f6c7` | As P7 (same session); partner P7. | As P7. Did not pick the jammer up or fire it. | Stood on the second grid plate when P7 asked; saw P7 turn to stone on the plinth and was getting onto the other when he was caught. On attempt 2 threw the Heel of Achilles to distract a guard. Debrief (paraphrase, translated): didn't know anything about the jammer and thought it was for cameras; worried the lasers would come back on at the end; failure: didn't know about the plinths. Suggestions from the pair (paraphrase): a darker museum lit only by the flashlights, gadget pop-ups that stay longer with more contrast (a UI pop-up on pickup), a tutorial or the character talking, more museums, a volume slider, prettier characters; P7: mirrors to reflect the lasers. **Assistance:** none. |
 
-**Q-Balance:** so far 0 of 2 fired the jammer unaided, and 2 of 2 finished with both charges ⟦TO FILL: P6⟧.
-Both understood the purpose and the charge limit but crossed on the switches, which cost nothing. In this build
-the grid stays off once the book is taken (`laser_corridor.gd`), so a saved charge has no later use.
-**Q-Usability:** so far 2 of 2 needed a hint about the vault plates ⟦TO FILL: P6⟧. P5 read the plinths as places
-for the Heel of Achilles, which can spawn in the vault gallery.
-**Other problems seen:** the jammer pop-up and the controls card went before P5 could read them; P5 couldn't tell
-loot from display pieces. ⟦TO FILL: P6⟧
+**Q-Balance:** on the scored attempt, 0 of 5 testers (4 of 4 sessions) fired the jammer at the grid, every
+session crossed on the switches with 0 alarms (20, 88, 54 and 15 s), and every session finished with both
+charges. P4 and P5 knew it was for the lasers; P6, P7 and P8 thought it was mainly for cameras. The switches
+cost nothing, and in this build the grid stays off once the book is taken (`laser_corridor.gd`), so a saved
+charge has no later use. Once P7 knew what it did, he fired it at the grid at once on attempt 2.
+**Q-Usability:** on the scored attempt, 0 of 4 sessions opened the vault: all four were caught by the librarian
+in the Gallery, with no hint. P4 looked around without a plan; P5 and P6 tried the Heel of Achilles on the
+plinths (it can spawn in the vault gallery); P7 found the plates from the plinth's red light but was caught
+before P8 got onto the other. 3 of 4 sessions then got a hint about the plates on attempt 2; S7 needed none.
+**Other problems seen:** the jammer pop-up went before P5 could read it, and P7 and P8 found it short and low in
+contrast. P5 and P7 couldn't tell loot from display pieces or the book. P6 and P7 found some items hard to pick
+up. P5 and P6 tried weights on the switches (the heel, a coin). Firing the jammer away from the grid gives no
+feedback (P7). Looking up continuously flips the camera (P7; `player.gd` clamps the pitch after rotating, in both
+builds). The librarian got stuck in the Sculpture Hall (P6), the baseline pathing defect fixed in PR #74.
+Requests: a volume slider (P4, P5, P7, P8), a crouch (P5, P6), languages (P6), nicer or customizable
+characters (P6, P7, P8), a crosshair (P6), a darker museum, a tutorial and more museums (P7, P8).
 
 ## 5. Revisions (three evidence-based improvements)
 
-Chosen from P4's and P5's sessions. ⟦TO FILL: check against P6 if that session comes first.⟧ The three graded
+Chosen from P4's and P5's sessions, before P6–P8 played. The later sessions support the balance and usability
+rows: S6 and S7 also crossed on the free switches and kept both charges, and neither opened the vault on the
+scored attempt (P6 also tried the heel on a plinth). They support the onboarding row less: P6, P7 and P8 read
+the controls in the menu before joining; their complaint was the jammer pop-up (short, low contrast), which
+the hint-bubble change in section 8 covers. The three graded
 revisions are the first three rows. The rest shipped in the same build from the same sessions' feedback
 (section 8).
 
 | Problem / session evidence | Change / expected effect (area, file, build) | Retest / interpretation |
 |---|---|---|
-| **Balance.** P4 and P5 crossed on the free floor switches (10 s and 88 s, 0 alarms) and finished with 2/2 charges. A saved charge had no use: the grid stayed off after the book was taken. | **The grid's switches became hidden fuse boxes, and the grid re-arms for the way out.** Each switch is a small box low on the right-hand wall behind a crate (`grid_panel.gd`, `laser_corridor_room.tscn`). Holding E keeps the grid off only while held, so the two-player relay stays. The grid now stays armed after the book is taken, with a notice to both players (`laser_corridor.gd`). One clue to the boxes: a facilities memo in the Lobby. *Expected:* most pairs fire the jammer at the grid on the way in or out, and pairs that find a box spend real time on it. | ⟦Round 2: unaided jammer use, charges after the grid and at the end, way-out method, whether a box was found.⟧ |
+| **Balance.** P4 and P5 crossed on the free floor switches (20 s and 88 s, 0 alarms) and finished with 2/2 charges. A saved charge had no use: the grid stayed off after the book was taken. | **The grid's switches became hidden fuse boxes, and the grid re-arms for the way out.** Each switch is a small box low on the right-hand wall behind a crate (`grid_panel.gd`, `laser_corridor_room.tscn`). Holding E keeps the grid off only while held, so the two-player relay stays. The grid now stays armed after the book is taken, with a notice to both players (`laser_corridor.gd`). One clue to the boxes: a facilities memo in the Lobby. *Expected:* most pairs fire the jammer at the grid on the way in or out, and pairs that find a box spend real time on it. | ⟦Round 2: unaided jammer use, charges after the grid and at the end, way-out method, whether a box was found.⟧ |
 | **Usability.** 2 of 2 needed a hint about the vault plates. P5 read the plinths as places for the Heel of Achilles: "Why would you give me 2 throwables when there are 2 pedestals?" (paraphrase). | **Vault plinths read as standing spots.** Dusty shoe prints on both plinth tops (`vault_room.tscn`, `make_footprints.py`), and the heels never spawn in the vault gallery (`throwable_plan.gd`, `museum_layout.gd`). *Expected:* the plates are found without a hint, and nobody tries to place an item on them. | ⟦Round 2: vault time G − V, hints about the vault, what they tried first.⟧ |
 | **Third (onboarding).** P5 read the controls card at the start but "it passed too fast to read all of it" and never held Tab. | **The controls card stays until the player first moves**, then 4 s more, and the top bar says "Hold Tab: controls" (`hud.gd`). *Expected:* testers read the whole card at the start. | ⟦Round 2: read the card / held Tab.⟧ |
-| HW #4 technical: the Sculpture Hall pathing (path check, 14 problems per seed). | Bench and sign moved out of the guards' way (`sculpture_hall_room.tscn`, PR #74). | Path check: 0 problems on 8 seeds; the librarian reaches every room in the soak. ⟦TO FILL: whether Round 2 players were chased through the hall, and the stuck log.⟧ |
+| HW #4 technical: the Sculpture Hall pathing (path check, 14 problems per seed). In Round 1, P6 saw the librarian stuck there on the baseline. | Bench and sign moved out of the guards' way (`sculpture_hall_room.tscn`, PR #74). | Path check: 0 problems on 8 seeds; the librarian reaches every room in the soak. ⟦TO FILL: whether Round 2 players were chased through the hall, and the stuck log.⟧ |
 
 When several changes ship together, the Round 2 comparison can't separate their effects. Say so in section 6.
 
