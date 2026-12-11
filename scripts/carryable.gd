@@ -11,14 +11,20 @@ const DROP_REACH := 0.7  # how far in front of you something lands when you put 
 
 ## What the hotbar calls it.
 @export var display_name := "Item"
+## How to use it, shown in a card on the screen of whoever picks it up, the first time in a heist
+## (HW5: P7 and P8 asked for a pop-up when you pick up a gadget). Empty: no card.
+@export_multiline var picked_up_text := ""
 
 ## Peer id of the player carrying it, 0 if it's lying somewhere. Replicated.
 @export var holder_id := 0:
 	set(value):
+		var was := holder_id
 		holder_id = value
 		if value == 0:
 			slot = -1
 		_holder_changed()
+		if value != was:
+			_show_picked_up_card()
 
 ## Which hotbar slot it's in, 0 to SLOTS - 1, or -1 when nobody holds it. Replicated.
 @export var slot := -1
@@ -31,6 +37,17 @@ func _enter_tree() -> void:
 ## What the interact prompt says while it's aimed at: names the thing (HW #5 audit C1).
 func prompt() -> String:
 	return "Press E to take: %s" % display_name
+
+
+## Only on the screen of the player who just took it: the HUD shows the card once per heist.
+func _show_picked_up_card() -> void:
+	if picked_up_text.is_empty() or not is_inside_tree() or multiplayer.multiplayer_peer == null:
+		return
+	if holder_id == 0 or holder_id != multiplayer.get_unique_id():
+		return
+	var hud := get_tree().get_first_node_in_group("hud")
+	if hud and hud.has_method("show_pickup_card"):
+		hud.show_pickup_card(display_name, picked_up_text)
 
 
 ## Subclasses react to being picked up or let go (hide a collider, a model...).

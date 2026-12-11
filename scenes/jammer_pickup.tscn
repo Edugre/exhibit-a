@@ -30,6 +30,8 @@ mass = 0.4
 continuous_cd = true
 script = ExtResource("1_script")
 display_name = "Signal Jammer"
+picked_up_text = "Q or left click: shuts off nearby laser grids for 6 s.
+2 charges. Firing at anything else costs nothing."
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
 shape = SubResource("Shape_pickup")

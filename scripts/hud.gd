@@ -54,6 +54,13 @@ const CROSSHAIR_RADIUS := 3.0
 const CROSSHAIR_COLOUR := Color(1.0, 0.97, 0.9, 0.85)
 const CROSSHAIR_EDGE := Color(0.0, 0.0, 0.0, 0.8)
 var _crosshair: Control
+## The card on the left when you pick up a gadget (Carryable.picked_up_text): once per gadget per heist.
+const PICKUP_CARD_SECONDS := 8.0
+var _pickup_card: PanelContainer
+var _pickup_title: Label
+var _pickup_text: Label
+var _pickup_left := 0.0
+var _pickup_cards_shown: Dictionary[String, bool] = {}
 
 
 func _ready() -> void:
@@ -77,6 +84,7 @@ func _ready() -> void:
 	restart_button.pressed.connect(GameState.request_restart)
 	_add_quit_button()
 	_build_crosshair()
+	_build_pickup_card()
 	add_child(PauseMenu.new())  # Esc in a heist (the player opens it)
 	_jumpscare = Jumpscare.new()
 	add_child(_jumpscare)
@@ -106,6 +114,11 @@ func _process(_delta: float) -> void:
 	_show_time_pressure()
 	artifact_label.text = _artifact_text()
 	_loot_label.text = "Loot: $%s" % Loot.dollars(GameState.loot_total)
+	if _pickup_left > 0.0:
+		_pickup_left -= get_process_delta_time()
+		_pickup_card.modulate.a = clampf(_pickup_left / 0.6, 0.0, 1.0)
+	_pickup_card.visible = _pickup_left > 0.0 and GameState.phase == GameState.Phase.PLAYING \
+		and not _watching_getaway and not _blackout.visible
 	if _toast_left > 0.0:
 		_toast_left -= get_process_delta_time()
 		_toast.modulate.a = clampf(_toast_left / 0.5, 0.0, 1.0)
@@ -129,6 +142,9 @@ func _player_moved() -> bool:
 
 func _on_phase_changed(phase: GameState.Phase) -> void:
 	var ended := phase == GameState.Phase.WON or phase == GameState.Phase.LOST
+	if phase != GameState.Phase.PLAYING:
+		_pickup_cards_shown.clear()  # a new heist shows each card again
+		_pickup_left = 0.0
 	end_panel.visible = false
 	end_panel.clear()
 	_blackout.visible = false
@@ -279,10 +295,60 @@ func toast(text: String, note: String = "") -> void:
 	_toast.visible = true
 
 
+## "Picked up: Signal Jammer" and how to use it, on the left, for PICKUP_CARD_SECONDS. Only the first time
+## each gadget is picked up in a heist.
+func show_pickup_card(title: String, text: String) -> void:
+	if _pickup_cards_shown.has(title):
+		return
+	_pickup_cards_shown[title] = true
+	_pickup_title.text = "Picked up: %s" % title
+	_pickup_text.text = text
+	_pickup_left = PICKUP_CARD_SECONDS
+	_pickup_card.modulate.a = 1.0
+
+
 ## Shows `text` under the top bar for as long as the caller keeps calling this (every physics step is fine).
 func show_status(text: String) -> void:
 	_status.text = text
 	_status_asked_at = Time.get_ticks_msec()
+
+
+func _build_pickup_card() -> void:
+	_pickup_card = PanelContainer.new()
+	_pickup_card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_pickup_card.visible = false
+	var style := StyleBoxFlat.new()
+	style.bg_color = HintBubble.BG
+	style.border_color = HintBubble.RING
+	style.set_border_width_all(2)
+	style.set_corner_radius_all(10)
+	style.set_content_margin_all(14.0)
+	style.shadow_color = Color(0, 0, 0, 0.55)
+	style.shadow_size = 8
+	_pickup_card.add_theme_stylebox_override("panel", style)
+	add_child(_pickup_card)
+	var column := VBoxContainer.new()
+	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	column.add_theme_constant_override("separation", 6)
+	_pickup_card.add_child(column)
+	_pickup_title = _card_label(HintBubble.TITLE_SIZE + 3, HintBubble.RING_HOT)
+	column.add_child(_pickup_title)
+	_pickup_text = _card_label(HintBubble.TEXT_SIZE + 1, HintBubble.INK)
+	_pickup_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_pickup_text.custom_minimum_size.x = 420.0
+	column.add_child(_pickup_text)
+	_pickup_card.set_anchors_and_offsets_preset(Control.PRESET_CENTER_LEFT, Control.PRESET_MODE_MINSIZE, 24)
+	_pickup_card.grow_vertical = Control.GROW_DIRECTION_BOTH
+
+
+func _card_label(font_size: int, colour: Color) -> Label:
+	var label := Label.new()
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	label.add_theme_font_size_override("font_size", font_size)
+	label.add_theme_color_override("font_color", colour)
+	label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 1.0))
+	label.add_theme_constant_override("outline_size", 5)
+	return label
 
 
 func _build_crosshair() -> void:

@@ -27,6 +27,8 @@ mass = 1.5
 continuous_cd = true
 script = ExtResource("1_script")
 display_name = "Crowbar"
+picked_up_text = "Pick it with its hotbar number, then left click a display case to pry it open.
+Loud: the librarian comes running."
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.035, 0.055, 0)
