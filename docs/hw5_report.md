@@ -1,7 +1,7 @@
 # Exhibit A: HW #5 final design and testing report
 
 **Team:** Eduardo Goncalvez (6526311), Alex Waisman (6529880), Jonathan Serrano (6524435)
-**Builds:** baseline `hw5-baseline` = `934f6c7` (2026-12-01) · revised `hw5-revised` = `52a1b5b` (2026-12-10) · release `hw5-final` = ⟦TO FILL⟧.
+**Builds:** baseline `hw5-baseline` = `934f6c7` (2026-12-01) · revised `hw5-revised` = `4eeef9d` (2026-12-10) · release `hw5-final` = ⟦TO FILL⟧.
 Godot 4.7.2 stable (Standard, GDScript), Windows 11.
 **Continuity:** the same approved concept (two-player online co-op museum heist), team and technology path
 (Godot 4.7.2, GDScript, host-authoritative ENet) as HW #3 and HW #4.
@@ -54,7 +54,7 @@ that persisted after a restart and for guard pathing defects. It asked for three
 
 ⟦TO FILL: team confirms both questions (kit §1).⟧
 
-- **Build:** Round 1 on `hw5-baseline` (`934f6c7`); Round 2 on `hw5-revised` (`52a1b5b`). Every log row records the tag
+- **Build:** Round 1 on `hw5-baseline` (`934f6c7`); Round 2 on `hw5-revised` (`4eeef9d`). Every log row records the tag
   and the commit.
 - **Task and limit:** the full heist on room seed 42 (Lobby → Hall of Arms (Laser Corridor) → Sculpture Hall
   → Security Office → Gallery + Vault), the book delivered to the van. Each attempt ends at a win, a catch or
@@ -132,7 +132,7 @@ the same task, seed and measures.⟧
 - **Interpretation:** ⟦TO FILL⟧
 - **Limitations:** the returning tester already knows the route and the grid, so faster play alone doesn't show
   that a change worked. Several changes shipped together (section 5 and section 8: the memo, zoom, loot outline,
-  crouch and hiding closets, plus the librarian's wicket through shut gates, PR #89, and the Round 1 polish, PR #91), so Round 2 can't separate their effects; e.g. a faster vault could come from the
+  crouch and hiding closets, plus the librarian's wicket through shut gates, PR #89, the Round 1 polish, PR #91, and the gadget pick-up card, PR #93), so Round 2 can't separate their effects; e.g. a faster vault could come from the
   shoe prints or from the tester remembering it. ⟦TO FILL: partner, sample size, changed conditions, anything off-script.⟧
 
 ## 7. Balance rationale
@@ -181,7 +181,8 @@ the noise radii, and the librarian's chase speed (4.5 m/s, between sneaking at 2
   within 6° of the aim and in reach, with nothing solid in the way (P6, P7: hard to pick things up); the view's
   tilt is clamped before it's applied, so looking up can no longer flip it (P7); the jammer's miss message moved
   under the crosshair and says what it jams (P7); hint bubbles got a darker card, bigger text and a solid
-  outline (P7, P8: hard to read against the background).
+  outline (P7, P8: hard to read against the background). PR #93: picking up the jammer or the crowbar shows a
+  card for 8 s with its name and how to use it, once per heist (P7, P8 asked for a pop-up on pick-up).
 - **Hint bubbles wait to be read:** the jammer's and the crowbar's bubbles no longer time out unread (P5: "it
   went too fast"). They stay until read or picked up, fade if you walk away, and come back when you return.
 - **Intentional omissions:** ⟦TO FILL⟧ (the staff no longer reuse the player body: they have their own
