@@ -10,17 +10,21 @@ extends Control
 const BADGE := 64.0  # the circle's diameter, in pixels at full size
 const TAIL := 10.0
 const GAP := 10.0  # between the badge and the card
-const CARD_WIDTH := 300.0
+const CARD_WIDTH := 330.0
 const EDGE := 16.0  # the card flips to the badge's left before it gets this close to the screen's edge
 const ICON_PX := 128
 const RIPPLE_EVERY := 1.8
 const SPIN_SPEED := 0.7  # radians a second
 const FADE_TIME := 1.2
 
-const BG := Color(0.06, 0.05, 0.04, 0.8)
+## Near-opaque, with a dark outline on the text and a shadow round the card, so it reads over a bright
+## room too (HW5: P7 and P8 said the hints were hard to read against the background).
+const BG := Color(0.04, 0.035, 0.03, 0.94)
+const TITLE_SIZE := 19
+const TEXT_SIZE := 16
 const RING := Color(0.85, 0.72, 0.45, 0.85)
 const RING_HOT := Color(0.98, 0.82, 0.46, 1.0)
-const INK := Color(0.96, 0.92, 0.84)
+const INK := Color(1.0, 0.97, 0.9)
 
 var _body: Control  # popped in and out, from the tail's tip
 var _badge: Control
@@ -58,11 +62,11 @@ func build(title: String, text: String, model: Node3D) -> void:
 	column.mouse_filter = MOUSE_FILTER_IGNORE
 	column.add_theme_constant_override("separation", 2)
 	_card.add_child(column)
-	var title_label := _label(17, RING_HOT)
+	var title_label := _label(TITLE_SIZE, RING_HOT)
 	title_label.text = title
 	column.add_child(title_label)
 	if not text.is_empty():
-		_text_label = _label(14, INK)
+		_text_label = _label(TEXT_SIZE, INK)
 		_text_label.text = text
 		_text_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		_text_label.custom_minimum_size.x = CARD_WIDTH - 24.0
@@ -253,8 +257,8 @@ func _label(font_size: int, color: Color) -> Label:
 	label.mouse_filter = MOUSE_FILTER_IGNORE
 	label.add_theme_font_size_override("font_size", font_size)
 	label.add_theme_color_override("font_color", color)
-	label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))
-	label.add_theme_constant_override("outline_size", 4)
+	label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 1.0))
+	label.add_theme_constant_override("outline_size", 5)
 	return label
 
 
@@ -268,4 +272,6 @@ func _card_style() -> StyleBoxFlat:
 	style.content_margin_right = 12.0
 	style.content_margin_top = 8.0
 	style.content_margin_bottom = 10.0
+	style.shadow_color = Color(0, 0, 0, 0.55)
+	style.shadow_size = 8
 	return style
