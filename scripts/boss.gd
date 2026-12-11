@@ -2,7 +2,7 @@ extends Guard
 ## The librarian (docs/boss_and_staff.md). There's only one of her, and she belongs to the museum rather
 ## than to a room. After every build she walks a route through all the rooms, out from the vault to the
 ## entrance and back, pausing at each turn, and every staff bell sends her hurrying to where the player
-## was seen. Her own chase and catch are the ordinary guard's, so her catch ends the heist.
+## was seen. A shut puzzle gate doesn't stop her: she lets herself through its wicket (RoomGate). Her own chase and catch are the ordinary guard's, so her catch ends the heist.
 ## The host decides; she syncs like any guard. Every peer shows "She's coming…" when a bell rings.
 
 ## How far inside each doorway her route turns, so she crosses the whole room.
@@ -26,6 +26,8 @@ var _warning_age := -1.0
 func _ready() -> void:
 	super()
 	add_to_group("boss")
+	# Her key: shut gates leave their doorway link on this layer for her (Room.set_entry_open).
+	agent.navigation_layers = Room.DEFAULT_NAV_LAYER | Room.LIBRARIAN_NAV_LAYER
 	_nav_ready = false
 	var layer := CanvasLayer.new()
 	layer.layer = 35
