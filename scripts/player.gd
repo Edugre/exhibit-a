@@ -21,6 +21,13 @@ const CROUCH_VIEW_SPEED := 4.0
 ## at things up close (HW5: P5 asked for it). The mouse slows by the same share, so aiming stays steady.
 const ZOOM_FOV_SCALE := 0.4
 const ZOOM_SPEED := 10.0
+## How far up or down the view can tilt. Kept as a number and clamped before it's applied: clamping the
+## head's rotation after turning it let a fast flick past straight up flip the view over (HW5: P7).
+const PITCH_LIMIT := deg_to_rad(89.0)
+## Small things are hard to hit exactly with the centre of the screen (HW5: P6, P7). When the aim ray
+## misses, the nearest interactable within this angle of the aim, and within the ray's reach, counts as
+## aimed at, if nothing solid stands between it and the camera.
+const AIM_ASSIST_ANGLE := deg_to_rad(6.0)
 
 ## Accent colour, picked by the host and set before this node enters the tree.
 var variant: int = 0
@@ -50,6 +57,7 @@ var _model_at: Vector3
 var _model_offset: Vector3
 var _crouch_view := 0.0  # authority only: how far the view has dropped, 0 to CROUCH_VIEW_DROP
 var _zoom := 1.0  # authority only: the share of the field of view shown, 1 (none) to ZOOM_FOV_SCALE
+var _pitch := 0.0  # authority only: the view's tilt, -PITCH_LIMIT to PITCH_LIMIT
 
 
 func _enter_tree() -> void:
@@ -78,8 +86,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		var turn := MOUSE_SENSITIVITY * GameSettings.sensitivity() * _zoom  # the player's own choice, from the settings
 		rotate_y(-event.relative.x * turn)
-		head.rotate_x(-event.relative.y * turn * (-1.0 if GameSettings.invert_y() else 1.0))
-		head.rotation.x = clampf(head.rotation.x, deg_to_rad(-89.0), deg_to_rad(89.0))
+		_pitch = clampf(_pitch - event.relative.y * turn * (-1.0 if GameSettings.invert_y() else 1.0),
+			-PITCH_LIMIT, PITCH_LIMIT)
+		head.rotation.x = _pitch
 	elif event.is_action_pressed("interact") and _pause_menu_open():
 		return  # E does nothing behind the pause menu
 	elif event.is_action_pressed("interact") and holding:
@@ -229,6 +238,8 @@ func _update_interact_target() -> void:
 		var collider := interact_ray.get_collider() as Node
 		if collider and collider.is_in_group("interactable"):
 			new_target = collider
+	if new_target == null:
+		new_target = _nearly_aimed_at()
 
 	if new_target != current_interactable:
 		_set_aimed(current_interactable, false)
@@ -248,6 +259,36 @@ func _update_interact_target() -> void:
 	if not holding and current_interactable is Carryable and hotbar.is_full():
 		interact_prompt.text = Hotbar.FULL_TEXT
 		
+## The interactable closest to the aim, within AIM_ASSIST_ANGLE of it and the aim ray's reach, with a clear
+## line from the camera to it. Null if there's none. A thing behind glass or a wall stays out of reach.
+func _nearly_aimed_at() -> Node:
+	var from := camera.global_position
+	var aim := -camera.global_basis.z
+	var reach := interact_ray.target_position.length()
+	var best: Node3D = null
+	var best_angle := AIM_ASSIST_ANGLE
+	for node: Node in get_tree().get_nodes_in_group("interactable"):
+		var thing := node as Node3D
+		if thing == null or not thing.is_visible_in_tree():
+			continue
+		var to := thing.global_position - from
+		var distance := to.length()
+		if distance > reach or distance < 0.05:
+			continue
+		var angle := aim.angle_to(to)
+		if angle < best_angle:
+			best = thing
+			best_angle = angle
+	if best == null:
+		return null
+	var query := PhysicsRayQueryParameters3D.create(from, best.global_position, interact_ray.collision_mask,
+		[get_rid()])
+	var hit := get_world_3d().direct_space_state.intersect_ray(query)
+	if not hit.is_empty() and hit["collider"] != best:
+		return null
+	return best
+
+
 ## In a closet your own screen says so: being hidden isn't shown only by the view through the slats.
 func _show_hidden_status() -> void:
 	var hud := get_tree().get_first_node_in_group("hud")
@@ -334,5 +375,6 @@ func teleport(to: Vector3) -> void:
 	reset_view_smoothing()
 	velocity = Vector3.ZERO
 	rotation.y = 0.0
+	_pitch = 0.0
 	head.rotation.x = 0.0
 	selected_slot = 0  # a new run starts with an empty hotbar and the first slot picked

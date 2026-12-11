@@ -1,8 +1,10 @@
 class_name GadgetHud
 extends CanvasLayer
 ## The jammer's charge count and a short message after each use. Only the owner sees it.
+## The message sits just under the crosshair, where you're looking when you fire: in the corner it was missed
+## (HW5: P7 fired at the Security Office monitors and thought nothing happened).
 
-const FLASH_SECONDS := 1.5
+const FLASH_SECONDS := 2.5
 
 @onready var charges_label: Label = $Charges
 @onready var message_label: Label = $Message

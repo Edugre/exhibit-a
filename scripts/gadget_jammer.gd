@@ -18,7 +18,8 @@ extends Node
 const JAM_SECONDS := 6.0
 const JAM_RANGE := 6.0  # metres from the player to the target
 const NO_CHARGES_TEXT := "Jammer empty"
-const NO_TARGET_TEXT := "Nothing to jam in range"
+## Says what it does jam, so a shot at the wrong thing teaches something (HW5: P6-P8 took it for cameras).
+const NO_TARGET_TEXT := "Nothing to jam here: the jammer shuts down laser grids"
 const NO_JAMMER_TEXT := "You don't have the jammer"
 
 const MODEL := preload("res://scenes/signal_jammer_model.tscn")

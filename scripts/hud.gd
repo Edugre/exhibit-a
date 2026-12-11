@@ -48,6 +48,12 @@ var _time_warned := INF  # the lowest mark already announced this heist (INF: no
 var _jumpscare: Jumpscare
 ## Black behind the end card for the player she caught: their camera is left inside her after the tackle.
 var _blackout: ColorRect
+## A small dot in the middle of the screen, so you can see what you're aiming at (HW5: P6 asked for a
+## crosshair). Interacting, prying and the hint bubbles all go by where it points.
+const CROSSHAIR_RADIUS := 3.0
+const CROSSHAIR_COLOUR := Color(1.0, 0.97, 0.9, 0.85)
+const CROSSHAIR_EDGE := Color(0.0, 0.0, 0.0, 0.8)
+var _crosshair: Control
 
 
 func _ready() -> void:
@@ -70,6 +76,7 @@ func _ready() -> void:
 	top_bar.add_child(_card_hint)
 	restart_button.pressed.connect(GameState.request_restart)
 	_add_quit_button()
+	_build_crosshair()
 	add_child(PauseMenu.new())  # Esc in a heist (the player opens it)
 	_jumpscare = Jumpscare.new()
 	add_child(_jumpscare)
@@ -90,6 +97,9 @@ func _process(_delta: float) -> void:
 		return
 	top_bar.visible = GameState.phase != GameState.Phase.LOBBY and not _watching_getaway and not _blackout.visible
 	waiting_label.visible = GameState.phase == GameState.Phase.LOBBY
+	_crosshair.visible = GameState.phase == GameState.Phase.PLAYING and not _watching_getaway \
+		and not _blackout.visible and not _jumpscare.is_playing() \
+		and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
 	if waiting_label.visible:
 		waiting_label.text = _waiting_text + _host_join_hint()
 	time_label.text = _format_time(GameState.time_left)
@@ -273,6 +283,17 @@ func toast(text: String, note: String = "") -> void:
 func show_status(text: String) -> void:
 	_status.text = text
 	_status_asked_at = Time.get_ticks_msec()
+
+
+func _build_crosshair() -> void:
+	_crosshair = Control.new()
+	_crosshair.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_crosshair.visible = false
+	add_child(_crosshair)
+	_crosshair.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	_crosshair.draw.connect(func() -> void:
+		_crosshair.draw_circle(Vector2.ZERO, CROSSHAIR_RADIUS + 1.5, CROSSHAIR_EDGE, true, -1.0, true)
+		_crosshair.draw_circle(Vector2.ZERO, CROSSHAIR_RADIUS, CROSSHAIR_COLOUR, true, -1.0, true))
 
 
 func _build_status() -> void:
