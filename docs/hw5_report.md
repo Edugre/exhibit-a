@@ -1,7 +1,7 @@
 # Exhibit A: HW #5 final design and testing report
 
 **Team:** Eduardo Goncalvez (6526311), Alex Waisman (6529880), Jonathan Serrano (6524435)
-**Builds:** baseline `hw5-baseline` = `934f6c7` (2026-12-01) · revised `hw5-revised` = `451a781` (2026-12-10) · release `hw5-final` = ⟦TO FILL⟧.
+**Builds:** baseline `hw5-baseline` = `934f6c7` (2026-12-01) · revised `hw5-revised` = `52a1b5b` (2026-12-10) · release `hw5-final` = ⟦TO FILL⟧.
 Godot 4.7.2 stable (Standard, GDScript), Windows 11.
 **Continuity:** the same approved concept (two-player online co-op museum heist), team and technology path
 (Godot 4.7.2, GDScript, host-authoritative ENet) as HW #3 and HW #4.
@@ -54,7 +54,7 @@ that persisted after a restart and for guard pathing defects. It asked for three
 
 ⟦TO FILL: team confirms both questions (kit §1).⟧
 
-- **Build:** Round 1 on `hw5-baseline` (`934f6c7`); Round 2 on `hw5-revised` (`451a781`). Every log row records the tag
+- **Build:** Round 1 on `hw5-baseline` (`934f6c7`); Round 2 on `hw5-revised` (`52a1b5b`). Every log row records the tag
   and the commit.
 - **Task and limit:** the full heist on room seed 42 (Lobby → Hall of Arms (Laser Corridor) → Sculpture Hall
   → Security Office → Gallery + Vault), the book delivered to the van. Each attempt ends at a win, a catch or
@@ -132,7 +132,7 @@ the same task, seed and measures.⟧
 - **Interpretation:** ⟦TO FILL⟧
 - **Limitations:** the returning tester already knows the route and the grid, so faster play alone doesn't show
   that a change worked. Several changes shipped together (section 5 and section 8: the memo, zoom, loot outline,
-  crouch and hiding closets, plus the librarian's wicket through shut gates, PR #89), so Round 2 can't separate their effects; e.g. a faster vault could come from the
+  crouch and hiding closets, plus the librarian's wicket through shut gates, PR #89, and the Round 1 polish, PR #91), so Round 2 can't separate their effects; e.g. a faster vault could come from the
   shoe prints or from the tester remembering it. ⟦TO FILL: partner, sample size, changed conditions, anything off-script.⟧
 
 ## 7. Balance rationale
@@ -160,7 +160,8 @@ the noise radii, and the librarian's chase speed (4.5 m/s, between sneaking at 2
 - **Readable goals, controls, state and end states:** ⟦TO FILL: walk-through results: the objective card, the
   controls on Tab, the top bar, prompts, the end card.⟧
 - **Feedback for refused actions** (from the code; ⟦TO FILL: confirm in the smoke test⟧): a full hotbar says
-  "Hotbar full: drop something [G]"; the jammer says "Jammer empty", "Nothing to jam in range" or "You don't have
+  "Hotbar full: drop something [G]"; the jammer says "Jammer empty", "Nothing to jam here: the jammer shuts down laser grids" (under the
+  crosshair since PR #91; it was a small line in a corner, and P7 thought nothing happened) or "You don't have
   the jammer"; carrying the book dims the hotbar with "Both hands on the book"; a taken closet says "Someone's
   already in there". A shut display case used to say nothing without the crowbar in hand. Now it says
   "Pick the crowbar [n] to pry it open" or "Locked. A crowbar would open it". Pickups name what they are
@@ -176,6 +177,11 @@ the noise radii, and the librarian's chase speed (4.5 m/s, between sneaking at 2
   while sneaking (view and body); a hiding closet in every room; "Laser grid: power cut" under the top bar for
   everyone in the Hall of Arms while a fuse box is held. The volume sliders P4 and P5 asked for had already
   shipped after the baseline (in-game settings, PR #82).
+- **Changes from P6–P8's feedback** (PR #91, same build): a crosshair (P6); small items count as aimed at
+  within 6° of the aim and in reach, with nothing solid in the way (P6, P7: hard to pick things up); the view's
+  tilt is clamped before it's applied, so looking up can no longer flip it (P7); the jammer's miss message moved
+  under the crosshair and says what it jams (P7); hint bubbles got a darker card, bigger text and a solid
+  outline (P7, P8: hard to read against the background).
 - **Hint bubbles wait to be read:** the jammer's and the crowbar's bubbles no longer time out unread (P5: "it
   went too fast"). They stay until read or picked up, fade if you walk away, and come back when you return.
 - **Intentional omissions:** ⟦TO FILL⟧ (the staff no longer reuse the player body: they have their own
