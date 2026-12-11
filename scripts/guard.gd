@@ -33,6 +33,19 @@ const LOSE_SIGHT_TIME := 2.0      # seconds out of sight before the guard gives 
 const HIDDEN_GIVE_UP := 0.6
 const CATCH_DISTANCE := 1.2
 const CATCH_HEIGHT := 2.0         # she can pull someone down off a crate, not off a terrace
+## A player can squeeze into a gap she can't walk into (between a desk and a wall, behind crates): her
+## navmesh keeps 0.5 m off everything, their body only needs to fit. If she's got as close as she can and
+## sees them within this reach, she has them cornered and catches them. Without it she stood at the gap's
+## mouth for good, and they couldn't get past her (HW5 Round 2, P5 in the Lobby). The widest such gap in
+## the museum is 2.7 m deep (the Sculpture Hall, seed 42).
+const CORNER_REACH := 3.0
+## Seeing a player she can neither reach nor corner (further in than CORNER_REACH), she gives up after this
+## long, so a standoff can't last the rest of the run.
+const UNREACHABLE_GIVE_UP := 2.0
+## A path that turns back on itself within this distance of her is skipped past (see _next_step). A doorway
+## link starts 1 m inside each room and the room's navmesh stops 0.5 m short of the doorway, so between two
+## rooms' meshes she can be up to 1.5 m past the link's start.
+const DOUBLE_BACK := 1.6
 ## A patrol point counts as reachable if a path ends this close to it (markers sit on the floor, the
 ## navmesh a little above it and away from walls).
 const REACH_SLACK := 1.0
@@ -87,6 +100,7 @@ var _start_transform: Transform3D
 var _nav_ready := true
 var _stuck_timer := 0.0
 var _stuck_from := Vector3.ZERO
+var _unreachable_for := 0.0
 
 
 func _ready() -> void:
@@ -233,21 +247,41 @@ func _chase(delta: float, seen: Node3D) -> void:
 			return
 
 	if is_instance_valid(_target) and _within_reach(_target):
-		_stop(delta)
-		state = State.CAUGHT
-		# Short enough for the end card's NOTE row: "Librarian got your partner, Security Office".
-		var who := "Librarian" if is_in_group("boss") else "A guard"
-		var place := RoomCatalog.place_at(get_tree(), _target.global_position)
-		GameState.catch(_target.name.to_int(), "%s got %s, %s" % [who, GameState.CAUGHT_WHO, place])
+		_catch(delta)
 		return
+
+	# As close as she can get, and they're still out of reach: a gap she can't walk into. She turns to them
+	# (she'd stopped facing the way she walked, so they could be outside her view right beside her).
+	if agent.is_navigation_finished() and is_instance_valid(_target):
+		var to := _last_seen - global_position
+		rotation.y = lerp_angle(rotation.y, atan2(-to.x, -to.z), TURN_SPEED * delta)
+		if seen != null and seen == _target:
+			if _within_reach(_target, CORNER_REACH):
+				_catch(delta)
+				return
+			_unreachable_for += delta
+			if _unreachable_for >= UNREACHABLE_GIVE_UP:
+				_investigate_at(global_position)  # look around from here instead of standing guard for good
+				return
+	else:
+		_unreachable_for = 0.0
 
 	agent.target_position = _last_seen
 	_move_along_path(CHASE_SPEED, delta)
 
 
-func _within_reach(player: Node3D) -> bool:
+func _catch(delta: float) -> void:
+	_stop(delta)
+	state = State.CAUGHT
+	# Short enough for the end card's NOTE row: "Librarian got your partner, Security Office".
+	var who := "Librarian" if is_in_group("boss") else "A guard"
+	var place := RoomCatalog.place_at(get_tree(), _target.global_position)
+	GameState.catch(_target.name.to_int(), "%s got %s, %s" % [who, GameState.CAUGHT_WHO, place])
+
+
+func _within_reach(player: Node3D, reach := CATCH_DISTANCE) -> bool:
 	var to_player := player.global_position - global_position
-	return Vector2(to_player.x, to_player.z).length() <= CATCH_DISTANCE and absf(to_player.y) <= CATCH_HEIGHT
+	return Vector2(to_player.x, to_player.z).length() <= reach and absf(to_player.y) <= CATCH_HEIGHT
 
 
 # --- Transitions -------------------------------------------------------------
@@ -257,6 +291,7 @@ func _start_chase(player: Node3D) -> void:
 	_target = player
 	_last_seen = player.global_position
 	_lost_sight_timer = 0.0
+	_unreachable_for = 0.0
 	_suspicion = 0.0
 	alerted = true
 	GameState.set_alert(true)
@@ -360,7 +395,7 @@ func _has_line_of_sight(from: Vector3, to: Vector3, player: Node3D) -> bool:
 ## so two of them meeting in a doorway or beside a crate walk through each other instead of pushing into a
 ## stalemate. Players still bump into them: the player's body also collides with layer 5.
 func _move_along_path(speed: float, delta: float) -> void:
-	var direction := agent.get_next_path_position() - global_position
+	var direction := (_next_step() if state == State.CHASE else agent.get_next_path_position()) - global_position
 	direction.y = 0.0
 	if direction.length() < 0.05:
 		_stop(delta)
@@ -371,6 +406,30 @@ func _move_along_path(speed: float, delta: float) -> void:
 	_apply_gravity(delta)
 	move_and_slide()
 	rotation.y = lerp_angle(rotation.y, atan2(-direction.x, -direction.z), TURN_SPEED * delta)
+
+
+## Where to head next: the path's next point, unless the path turns back on itself right beside her.
+## Each room's navmesh stops short of a doorway and a link joins the two, starting 1 m inside the room.
+## A chase asks for a new path every step (the player keeps moving), and asked from just past the link's
+## start, the path goes back to it first. She'd step back, then on again, then back, for good, under the
+## doorway's arch (HW5 Round 2, P5 on the way out of the vault). So while the path's points stay within
+## DOUBLE_BACK of her, she looks along them for one on her other side, and heads straight for it.
+## Chases only: a patrol's path is asked for once, and the agent has to reach each point to move on.
+func _next_step() -> Vector3:
+	var next := agent.get_next_path_position()
+	var path := agent.get_current_navigation_path()
+	var first := _flat(next - global_position)
+	var i := agent.get_current_navigation_path_index()
+	while i + 1 < path.size() and _flat(path[i] - global_position).length() < DOUBLE_BACK:
+		var later := _flat(path[i + 1] - global_position)
+		if later.dot(first) < 0.0:
+			return path[i + 1]
+		i += 1
+	return next
+
+
+static func _flat(v: Vector3) -> Vector2:
+	return Vector2(v.x, v.z)
 
 
 func _stop(delta: float) -> void:
