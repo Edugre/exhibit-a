@@ -23,17 +23,17 @@ Steal **The Last Book of Alexandria** and get it into the Trojan Van before the 
 
 1. Walk in through the front doors and the lobby, then through **three of the four rooms below, picked and shuffled for this run**.
 2. In the gallery at the back, stand on the two empty statue plates **at the same time** (one player each) to swing open the portrait door to the vault.
-3. Pick up the book and carry it all the way back out of the museum. Puzzle doors and laser grids stay open for the way back.
+3. Pick up the book and carry it all the way back out of the museum. Puzzle doors stay open for the way back, but the laser grid comes back on (HW #5).
 4. Step onto the painted drop zone next to the van while carrying it.
 
 The rooms between the lobby and the gallery come from this pool:
 
 | Room | What stands in your way |
 |---|---|
-| Sculpture Hall | A guard on a long patrol. Crates and draped statues give cover, and there's a Heel to throw. (HW #5: the bench and the "Do not touch" sign moved out of the guards' way, so the librarian can cross the hall again.) |
+| Sculpture Hall | A night guard on a long patrol, on runs that keep one. Crates and draped statues give cover. (HW #5: the bench and the "Do not touch" sign moved out of the guards' way, so the librarian can cross the hall again.) |
 | Twin Archives | The exit only opens if both players press their plates **within 2 seconds of each other**, from alcoves where they can't see each other. A lamp over the exit shows each press. |
-| Laser Corridor | A laser grid that sets off the alarm. Hold the switch on one side while your partner crosses, then swap, or spend a jammer charge to cross together. There's also a guard. |
-| Security Office | Two guards whose patrols cross, with a Heel and a coin to split them up. |
+| Laser Corridor | A laser grid that sets off the alarm. Hold the fuse box on one side while your partner crosses, then swap (HW #5: the boxes are hidden behind crates), or spend a jammer charge to cross together. A night guard too, on runs that keep one. |
+| Security Office | A night guard's patrol, on runs that keep one, and a gap behind the crates to duck into. |
 
 You have **3 minutes, plus 30 seconds for every room between the lobby and the gallery** (4½ minutes). The librarian roams the whole museum with her flashlight: if she spots you, she gives chase, and if she catches either of you, the heist fails. Her night staff patrol the rooms with lanterns, but only a few of them each night: one for every two rooms behind the lobby (so two in a normal run), always one in the vault gallery and the rest in rooms drawn at random. They never catch you, but if one is sure they've seen you they ring a hand bell, and she comes. Throw the Heel of Achilles or a coin to make a noise and lure them away: every run scatters two heels and six coins at random through the museum's rooms, and some coins turn up outside by the fountains and the ambrosia cart.
 
@@ -85,6 +85,40 @@ You have **3 minutes, plus 30 seconds for every room between the lobby and the g
 - **Opening shot:** the menu opens on a camera move from the moon down to the curb.
 - **Graphics levels:** Low, Medium and High, picked per computer and lowered automatically on a weak laptop. The menu can override it.
 
+## Phase III changes (HW #5)
+From our two HW #5 playtest rounds (testers P4–P8) and the HW #4 feedback. The evidence for each change is in
+`docs/hw5_report.md`.
+
+**The three revisions** (made after Round 1, retested in Round 2 on `hw5-revised`):
+- **Balance: hidden fuse boxes, and a grid that comes back on.** The laser grid's free floor switches became fuse
+  boxes hidden behind crates, which cut the power only while someone holds E on them. The grid re-arms once the
+  book leaves the vault, so a saved jammer charge has a use on the way out.
+- **Usability: plinths that read as standing spots.** Dusty shoe prints on both vault plinths, and no heel ever
+  lies in the vault gallery (testers took the plinths for places to put the heels).
+- **Onboarding: a controls card that waits.** The objective and controls card stays up until you first move,
+  then 4 s more, and the top bar says "Hold Tab: controls".
+
+**HW #4 feedback fixes:**
+- A restart empties every hotbar and puts each player back on slot 1.
+- Guard pathing: the rooms' navmeshes fit the guards' real width, a shut gate switches off the next room's
+  link, and guards skip points they can't reach. The Sculpture Hall's bench and sign moved out of their way.
+- Both fixes are checked by new debug tools (debug builds, or `-- --verify`): a guard path check that sweeps a
+  guard-sized body along every route (F7, `--path-check`), and a restart check that tests 12 reset rules and
+  compares a 44-field fingerprint of the run on host and client after every restart (overlay on F9). Details:
+  `docs/hw5_verification_tools.md`.
+
+**From the playtesters' feedback:** a crosshair; easier pick-ups (small items count as aimed at within 6°); the
+view can't flip over when you look up; the jammer's "nothing to jam" message under the crosshair; darker, larger
+hint bubbles that wait to be read; a card when you pick up the jammer or the crowbar; zoom on right click; a
+gold rim on loot; a crouch while sneaking; a hiding closet in every room; and a memo in the Lobby about the fuse
+boxes. The librarian also lets herself through shut puzzle gates by a small door (PR #89).
+
+**After Round 2** (PR #96): the librarian can no longer pin players in a corner she can't reach (seen within
+3 m, they're caught; out of reach for 2 s, she gives up and searches), she no longer stalls under doorway
+arches in a chase, and the crate pocket in the Security Office is wide enough to get into.
+
+**Release fix:** a restart with someone standing on a vault plate no longer prints a script error.
+
 ## Technology stack & dependencies
 - **Godot 4.7.2 stable**, Standard edition, scripted entirely in **GDScript**.
 - **Networking:** Godot's high-level multiplayer API over ENet (UDP port 7777).
@@ -93,7 +127,7 @@ You have **3 minutes, plus 30 seconds for every room between the lobby and the g
 - No addons, Asset Library plugins, or third-party packages.
 
 ## How to build / run
-**Tested on:** Windows 11, Godot 4.7.2 stable (Standard edition, GDScript). **Entry point:** `scenes/main.tscn`, set as the main scene in `project.godot`, so pressing F5 (or Run Project) starts it.
+**Tested on:** Windows 11, Godot 4.7.2 stable (Standard edition, GDScript), on an AMD Ryzen 7 9700X with 31 GB RAM: an NVIDIA GeForce RTX 5070 (the High level, 168–178 fps at 1152×648, at the 180 Hz vsync cap) and the CPU's built-in AMD Radeon Graphics (Low, about 48 fps). **Entry point:** `scenes/main.tscn`, set as the main scene in `project.godot`, so pressing F5 (or Run Project) starts it.
 
 1. Install **Godot 4.7.2 stable (Standard)** from godotengine.org.
 2. Extract the zip file and open `project.godot` from the Godot Project Manager (Import).
@@ -245,9 +279,11 @@ The game picks Low, Medium or High for each computer and steps down by itself if
 - The whole game takes place at night.
 - Bugs found in our HW #4 playtests, and where they stand in HW #5:
   - After a Restart, a player kept the items that were in their hotbar. Fixed: a restart empties every hotbar.
-  - The librarian could get stuck in the library puzzle, and on frames while chasing. Fixed for the rooms the guard path check covers (0 problems on 8 seeds); still to confirm in play.
+  - The librarian could get stuck in the library puzzle, and on frames while chasing. Fixed: on the release build the guard path check finds 0 problems on seed 42, and 120 s patrol soaks give 0 stuck events. Round 2 found two chase problems the path check can't see (pinning players in a corner she couldn't reach, and stalling under doorway arches). Both were fixed after it (PR #96) and pass a simulated chase, but haven't been played by hand yet.
   - The night staff's animations broke when they saw a player. The staff now have their own model with a clip for every state (notice, then aim the flashlight); not seen in the HW #5 sessions.
-  - The player model sometimes glitched during the escape. Likely cause: the getaway camera showed your own first-person body, and the van's bay floor goes when it drives off. Both thieves are now hidden during the getaway; still to confirm in play.
+  - The player model sometimes glitched during the escape. Likely cause: the getaway camera showed your own first-person body, and the van's bay floor goes when it drives off. Both thieves are now hidden during the getaway. Not seen in sessions S5 and S6, where the partner watched for it.
+- The guard path check reports 2 problems on seed 2, at the shut Twin Archives gate. The librarian crosses that gate through her wicket, which the check's sweep doesn't model; with it modelled there are 0, and in a run she crosses it with 0 stuck events.
+- On a weak GPU (tested on the built-in Radeon of a Ryzen 7 9700X), the game runs at about 48 fps on Low, with one 66 ms hitch when the jammer first fired that session.
 
 ## Asset credits
 - Player and guard characters (`assets/characters/`): made for this project in Blender. Editable sources are in `assets/characters/source/`.
@@ -295,6 +331,11 @@ Eduardo Goncalvez (PID: 6526311)
 - HW #4 hotbar: The four-slot hotbar for the throwables and the jammer, with the jammer kept in view while it's in hand (`carryable.gd`, `hotbar.gd`, and changes to `throwable.gd`, `jammer_pickup.gd`, `gadget_jammer.gd` and `player.gd`).
 - HW #4 loot and crowbar: Small loot laid out from the seed, the shared haul on the HUD and the end card, the crowbar, and display cases that break open (`loot.gd`, `loot_plan.gd`, `crowbar.gd`, `display_case.gd`, changes to `game_state.gd`, `hud.gd`, `library_card.gd`, `hotbar.gd`, `museum_layout.gd`; the cases split into case, glass and prize in `cases_build.py` and `arms_build.py`; `assets/loot/`).
 - HW #4 guard budget: The rule that cuts each run's night staff to one per two rooms (`guard_budget.gd`, `museum_layout.gd`), and the vault door's wall painted to match the gallery (`vault_door.gd`, a rest-space option in the kit's `int_surface.gdshader`).
+- HW #5 feedback fixes: hotbars that empty on restart, guard navmeshes baked for the guards' width, and the Sculpture Hall's pathing (`hotbar.gd`, `carryable.gd`, `room.gd`, `guard.gd`, `sculpture_hall_room.tscn`; PRs #72, #74).
+- HW #5 verification tools: the frame-time logger, the guard path check and the restart check (`scripts/debug/`, `docs/hw5_verification_tools.md`; PR #73).
+- HW #5 playtesting: the playtest kit and session log, both rounds (P4–P8), and the report (`docs/hw5_playtest_kit.md`, `docs/hw5_playtest_log.csv`, `docs/hw5_report.md`).
+- HW #5 revisions and polish: the hidden fuse boxes and the re-arming grid, the plinths' shoe prints, the waiting controls card, hint bubbles, the settings menu and audio buses, the walk-in van, the staff's security-guard model and the new crowbar, the librarian's jumpscare and chase music, her wicket through shut gates, the Round 1 polish and the gadget pick-up card (PRs #79–#93).
+- HW #5 Round 2 fixes: the librarian's corner standoff and doorway stall, and the Security Office pocket (`guard.gd`, `security_office_room.tscn`; PR #96). The submission script (`tools/make_submission.py`) and the HW #5 handoff.
 
 Alex Waisman (PID: 6529880)
 - Assets: Made all the 3D models and their textures in Blender, with help from Claude through an MCP connection: the player and guard (`assets/characters/`), the book artifact (`assets/artifact/`), the portrait door (`assets/door/`), the statue plinths (`assets/plates/`), the Heel of Achilles throwable (`assets/throwable/`), and the Trojan Van and drop zone (`assets/getaway/`).
@@ -309,6 +350,7 @@ Alex Waisman (PID: 6529880)
 - HW #4 props and set dressing: The conservation crates and draped statue, the glass display cases, the archive bookcases, the archive set (card catalogues, a reading table, lamps, chairs, a rolling ladder, scroll racks), the office set (security desk, monitor wall, lockers, key board, chair), the Sculpture Hall statues (Venus, the Discus Thrower, Homer, Icarus's wings and Galatea's empty plinth), framed paintings with labels and picture lights, doorway arches, exit jambs and room plaques, and ceiling fixtures, EXIT signs and wall vents (`assets/interior/`, `scenes/props/`, and the build scripts in `assets/interior/source/tools/`).
 - HW #4 ambience: The live CCTV screens and the failing tube light in the Security Office, and moths round the reading lamps in Twin Archives (`cctv_screen.gdshader`, `ambient/failing_light.gd`, `reading_lamp.tscn`).
 - HW #4 fixes: The alarm after a restart reads the new run's room lights (`exterior_alarm.gd`), and fixes from two code reviews (`guard.gd`, `player.gd`, `artifact.gd`, `vault_puzzle.gd`, `hud.gd`, `network_manager.gd` and others).
+- HW #5 release checks: ran the checks on the release build (the guard path check, the restart and sync checks, the edge cases, frame times on two GPUs and a walk-through), fixed the restart error they found (`vault_puzzle.gd`), and filled in the results (`docs/hw5_release_verification.md`, `docs/hw5_report.md`, this README).
 
 
 Jonathan Serrano (PID: 6524435)

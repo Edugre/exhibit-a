@@ -20,7 +20,7 @@ Godot 4.7.2 stable (Standard, GDScript), Windows 11.
 **Intended experience:** *two players should feel tense but in control as they cover for each other to get the
 book out, and should understand why they were caught or why a risk paid off.*
 
-**Definition of done** (written before adding any HW #5 work; ⟦TO FILL: team confirms or trims⟧):
+**Definition of done** (written before adding any HW #5 work, and kept as written; one item changed later: the staff got their own model, PR #81, see section 8):
 - **Core experience:** two players sneak through the Lobby and three seeded rooms, open the vault together,
   and carry the Last Book of Alexandria to the van before the timer runs out. The end card's Restart starts a
   new run with no relaunch.
@@ -37,12 +37,12 @@ that persisted after a restart and for guard pathing defects. It asked for three
 
 | Feedback item | Response / implementation | Verification / remaining limitation |
 |---|---|---|
-| Reset every carried item on restart. | Hotbar slots track their item by instance id, so a freed item no longer leaves its icon behind. On restart the host empties every hotbar and puts each player back on slot 1. `hotbar.gd`, `carryable.gd`, `main.gd`, `player.gd`; commit `77ed151`. | **Restart check** (`scripts/debug/run_check.gd`): 2.5 s into every heist, both peers check 12 reset rules (empty hotbars, slot 1, jammer at 2 charges, $0 haul, book in the vault, gates shut, timer restarted…). ⟦TO FILL: result of two consecutive restarts from both host and client, with items held at the loss (procedure in `hw5_verification_tools.md` §4), plus what both screens showed.⟧ |
-| Retest guard movement through doorframes and puzzle areas. | Rooms bake their navmesh for a 0.5 m agent (was 0.25 m; a guard is 0.4 m wide). A shut exit gate switches off the next room's entry link. Guards skip patrol points they can't reach, and give up on a point after 1.5 s without moving. Commit `77ed151`. **HW #5:** the new path check showed that the 0.5 m bake split the Sculpture Hall. The bench and the "Do not touch" sign were moved out of the guards' way (PR #74). | **Guard path check**: every room, doorway, patrol and librarian route leg, with a guard-sized body swept along each path. Before the Sculpture Hall fix: 14 problems per seed, all in or into that hall. The librarian never reached the Lobby or the Laser Corridor on seed 42. After: **0 problems on seeds 42, 2, 1, 3, 5, 7, 11 and 13**, and in a 120 s patrol soak the librarian visits every room, with 0 stuck events. The Twin Archives furniture and the doorframes that caught her in HW #4 now pass. **Round 2 found chase stalls the path check couldn't see:** chasing P5 out of the vault, the librarian got stuck under a doorway arch. A simulated chase showed it at every doorway, both ways, and a scan found gaps where she could pin a player she couldn't reach. Both are fixed in PR #96 (section 6): 0 stalls in the simulated chase on seeds 42, 2 and 7. A re-run of the path check on 2026-12-11 shows seed 42 clean, but **seed 2 has 2 problems at the Twin Archives exit gate**, on the code before PR #96 too. ⟦TO FILL: check whether that's the librarian's wicket (PR #89), which the static sweep doesn't open.⟧ ⟦TO FILL: play-test chases through every doorway, the Twin Archives, the Laser Corridor, the vault frame and the Sculpture Hall, plus the stuck-log count (`guard_stuck.csv`).⟧ |
-| Verify host and client stay synchronized after a new run. | The host builds every run. Spawners replicate the rooms, staff, loot and carryables to the client (unchanged from HW #4). | **Restart check fingerprint**: after each restart the client sends a fingerprint of the run (rooms, staff, loot, cases, gates, carryables, held items, heist state) and the host compares it field by field: MATCH or a list of the differences. ⟦TO FILL: results for restarts pressed by the client, by the host, and by both at once.⟧ |
+| Reset every carried item on restart. | Hotbar slots track their item by instance id, so a freed item no longer leaves its icon behind. On restart the host empties every hotbar and puts each player back on slot 1. `hotbar.gd`, `carryable.gd`, `main.gd`, `player.gd`; commit `77ed151`. | **Restart check** (`scripts/debug/run_check.gd`): 2.5 s into every heist, both peers check 12 reset rules (empty hotbars, slot 1, jammer at 2 charges, $0 haul, book in the vault, gates shut, timer restarted…). Release candidate, two instances on one PC, run by a test script (section 9), seed 42, six runs in a row. Before each of the first three ends, the client held the jammer (fired once, 1/2) and a coin in slot 2, the host held the crowbar and had broken a case ($1,500), and one player carried the book. Restart was pressed by the client, then the host, then both at once. Every run: 12/12 reset rules on both peers, and both peers' state showed empty hotbars on slot 1, 2 charges, $0 and the book locked. This test found one bug: a restart with someone on a vault plate printed a script error (`vault_puzzle.gd`). Fixed before the release (it now ignores plates from a vault on its way out), then re-run with 0 script errors. |
+| Retest guard movement through doorframes and puzzle areas. | Rooms bake their navmesh for a 0.5 m agent (was 0.25 m; a guard is 0.4 m wide). A shut exit gate switches off the next room's entry link. Guards skip patrol points they can't reach, and give up on a point after 1.5 s without moving. Commit `77ed151`. **HW #5:** the new path check showed that the 0.5 m bake split the Sculpture Hall. The bench and the "Do not touch" sign were moved out of the guards' way (PR #74). | **Guard path check**: every room, doorway, patrol and librarian route leg, with a guard-sized body swept along each path. Before the Sculpture Hall fix: 14 problems per seed, all in or into that hall. The librarian never reached the Lobby or the Laser Corridor on seed 42. After: **0 problems on seeds 42, 2, 1, 3, 5, 7, 11 and 13**, and in a 120 s patrol soak the librarian visits every room, with 0 stuck events. The Twin Archives furniture and the doorframes that caught her in HW #4 now pass. **Round 2 found chase stalls the path check couldn't see:** chasing P5 out of the vault, the librarian got stuck under a doorway arch. A simulated chase showed it at every doorway, both ways, and a scan found gaps where she could pin a player she couldn't reach. Both are fixed in PR #96 (section 6): 0 stalls in the simulated chase on seeds 42, 2 and 7. A re-run of the path check on 2026-12-11 shows seed 42 clean, but **seed 2 has 2 problems at the Twin Archives exit gate**, on the code before PR #96 too. Checked: it is. The sweep ignores the librarian's collision exception with the shut gate's leaf, which is how her wicket works. With the exception honoured (a test copy of the tool), seeds 42 and 2 both give 0 problems. Run on seed 2 for 150 s, twice with a restart between, she crossed the shut gate 6 times per run, with 0 stuck events. So the 2 problems come from the tool, not the game; the tool is unchanged. ⟦TO FILL: play-test chases through every doorway, the Twin Archives, the Laser Corridor, the vault frame and the Sculpture Hall, plus the stuck-log count (`guard_stuck.csv`).⟧ |
+| Verify host and client stay synchronized after a new run. | The host builds every run. Spawners replicate the rooms, staff, loot and carryables to the client (unchanged from HW #4). | **Restart check fingerprint**: after each restart the client sends a fingerprint of the run (rooms, staff, loot, cases, gates, carryables, held items, heist state) and the host compares it field by field: MATCH or a list of the differences. Same scripted test as row 1: client, host, both at once (one restart, not two), then the host twice more. **MATCH on all 44 fields, every run, on both peers.** |
 | (praise) Strong cooperative heist and thorough playtesting. | Kept the structure. HW #5 testing follows the same protocol (section 3). | n/a |
 
-⟦TO FILL: any item that stays unresolved, with its effect on the release.⟧
+None of the three is left unresolved by these checks. One limit: the path check sweeps patrol routes and can't open the wicket, so chases are covered by the simulated chase (PR #96) and by play.
 
 ## 3. Test questions and protocol
 
@@ -52,7 +52,7 @@ that persisted after a restart and for guard pathing defects. It asked for three
 | **Why** | In HW #4 Round 1, 0 of 2 sessions found the jammer without a hint. The baseline adds a pop-up over it and shows its charges ("2/2"). | P4 needed a hint about the vault. In HW #4, S1 "weren't sure where the book was". |
 | **Measures** | Jammer picked up; noticed the pop-up; unaided use; grid method and crossing seconds; alarms; charges after the grid and at the end; what they said about the charges. | Hints (and what about); seconds stuck (≥ 60 s triggers a hint); time to reach the vault; debrief "Where were you uncertain?". |
 
-⟦TO FILL: team confirms both questions (kit §1).⟧
+Both questions were used unchanged in Round 1 and Round 2 (kit §1).
 
 - **Build:** Round 1 on `hw5-baseline` (`934f6c7`); Round 2 on `hw5-revised` (`4eeef9d`). Every log row records the tag
   and the commit.
@@ -114,7 +114,7 @@ revisions are the first three rows. The rest shipped in the same build from the 
 | **Balance.** P4 and P5 crossed on the free floor switches (20 s and 88 s, 0 alarms) and finished with 2/2 charges. A saved charge had no use: the grid stayed off after the book was taken. | **The grid's switches became hidden fuse boxes, and the grid re-arms for the way out.** Each switch is a small box low on the right-hand wall behind a crate (`grid_panel.gd`, `laser_corridor_room.tscn`). Holding E keeps the grid off only while held, so the two-player relay stays. The grid now stays armed after the book is taken, with a notice to both players (`laser_corridor.gd`). One clue to the boxes: a facilities memo in the Lobby. *Expected:* most pairs fire the jammer at the grid on the way in or out, and pairs that find a box spend real time on it. | **Round 2 (P5, returning):** fired the jammer at the grid on the way in with no hint (Round 1: plates, never fired); 25 s, 0 alarms, 1/2 left. Didn't notice the fuse boxes, though she read the memo. On the way out, chased by the librarian, she ran through the re-armed grid (alarm) and kept 1/2 to the end. **Partly as expected:** the jammer now gets used, but the saved charge wasn't spent on the exit (section 7). |
 | **Usability.** 2 of 2 needed a hint about the vault plates. P5 read the plinths as places for the Heel of Achilles: "Why would you give me 2 throwables when there are 2 pedestals?" (paraphrase). | **Vault plinths read as standing spots.** Dusty shoe prints on both plinth tops (`vault_room.tscn`, `make_footprints.py`), and the heels never spawn in the vault gallery (`throwable_plan.gd`, `museum_layout.gd`). *Expected:* the plates are found without a hint, and nobody tries to place an item on them. | **Round 2 (P5):** vault open in 11 s (G 3:18 − V 3:07), 0 hints (Round 1: not opened on the scored attempt; 8 s on attempt 2, after a hint). She said she remembered the puzzle, so this doesn't show the shoe prints worked. **Not shown either way.** |
 | **Third (onboarding).** P5 read the controls card at the start but "it passed too fast to read all of it" and never held Tab. | **The controls card stays until the player first moves**, then 4 s more, and the top bar says "Hold Tab: controls" (`hud.gd`). *Expected:* testers read the whole card at the start. | **Round 2 (P5):** didn't read the card at all this time and never held Tab. **Untested** with her: she already knew the controls. |
-| HW #4 technical: the Sculpture Hall pathing (path check, 14 problems per seed). In Round 1, P6 saw the librarian stuck there on the baseline. | Bench and sign moved out of the guards' way (`sculpture_hall_room.tscn`, PR #74). | Path check: 0 problems on 8 seeds; the librarian reaches every room in the soak. ⟦TO FILL: whether Round 2 players were chased through the hall, and the stuck log.⟧ |
+| HW #4 technical: the Sculpture Hall pathing (path check, 14 problems per seed). In Round 1, P6 saw the librarian stuck there on the baseline. | Bench and sign moved out of the guards' way (`sculpture_hall_room.tscn`, PR #74). | Path check: 0 problems on 8 seeds; the librarian reaches every room in the soak. Round 2 (S8): the log doesn't record whether the chase on the way out went through the hall; in it, the librarian stalled on a doorway arch, fixed in PR #96. `guard_stuck.csv` from the sessions: not recorded. On the release build: 0 stuck events in a 120 s patrol soak on seeds 42 and 2 (section 9). |
 
 When several changes ship together, the Round 2 comparison can't separate their effects. Say so in section 6.
 
@@ -141,7 +141,7 @@ first attempt that reaches the Hall of Arms). No hints on either attempt, and no
   - **The exit choice didn't happen:** she kept a charge, but on the way out the librarian was chasing her, and she ran through the live grid instead of stopping to jam it. Q6 (paraphrase): she didn't notice the lasers were on, and jamming them while being chased "wouldn't make any sense". So the re-armed grid cost an alarm, not a charge (section 7).
   - **Vault:** the 11 s vault doesn't show the shoe prints worked, because she remembered the puzzle.
   - **Onboarding:** the onboarding change went untested, since she skipped the card.
-  - **Difficulty:** she found the run harder because the librarian now patrols more of the museum (likely the wicket through shut gates, PR #89). She liked the added difficulty, and won with more time left than any Round 1 attempt.
+  - **Difficulty:** she found the run harder because the librarian now patrols more of the museum. The likely cause is the Sculpture Hall pathing fix (PR #74): on the baseline's seed 42 she couldn't get past that hall, so she never reached the Lobby or the Hall of Arms. It isn't the wicket (PR #89): seed 42 has no shut puzzle gate. She liked the added difficulty, and won with more time left than any Round 1 attempt.
   - **New problems:**
     - the librarian can pin players in a Lobby corner;
     - a crate corner in the Security Office looks like a hiding spot but is too narrow to enter;
@@ -182,25 +182,45 @@ first attempt that reaches the Hall of Arms). No hints on either attempt, and no
 - **Who carries the book:** it takes both hands. The carrier can't throw or use a gadget, so the partner has
   to cover.
 
-**Challenge and fairness:** ⟦TO FILL from the logs: catches per attempt, time left on wins, where players were
-caught, and whether they could say why (the intended experience's "understand why").⟧ The tunables, if the
+**Challenge and fairness** (from `hw5_playtest_log.csv`): across the five sessions (S4–S8) the pairs played 10
+attempts: 5 ended in a catch, 5 in a win, and none ran out of time. Every catch was by the librarian. In Round 1
+(`hw5-baseline`), all four first attempts ended in a catch in the Gallery before the vault was opened, with 1:11,
+0:25, 0:55 and 0:17 left. All four second attempts were wins, with 1:38, 0:58, 0:01 and 1:46 left; three of them
+came after one hint about the vault. In Round 2 (`hw5-revised`), P5's first attempt ended in a catch in the Lobby at
+about 3:05, caused by the corner bug fixed in PR #96, and her second was a win with 2:38 left and no hints. Every
+tester who answered gave a reason for their catch (paraphrases): not watching the librarian (P4, P5, P6); not
+knowing about the plinths (P8, for the pair); in Round 2, the librarian's patrol and not knowing the closets hide
+you (P5). P7's answer was not recorded. *Interpretation:* every Round 1 catch came in the Gallery while the
+pair was still working out the plinths, and the testers could say what went wrong, as the intended experience
+asks. Once they knew the rule, every pair won. The tunables, if the
 evidence calls for them: `GuardBudget.ROOMS_PER_STAFF` (2), `TIME_PER_ROOM` (30 s) and `BASE_DURATION` (180 s),
 the noise radii, and the librarian's chase speed (4.5 m/s, between sneaking at 2.5 and walking at 5).
-**Limitations:** ⟦TO FILL⟧
+**Limitations:** five outside testers, P5 twice. Every session used seed 42, so one room order. The scored
+attempt is each pair's first, so its catches mix learning the vault with the difficulty itself. A teammate
+partnered in three of the four Round 1 sessions. S6 and S7 were run in Spanish, so their answers are translations.
+Round 2 is one returning tester who knew the puzzles.
 
 ## 8. Usability, feedback and polish
 
-- **Readable goals, controls, state and end states:** ⟦TO FILL: walk-through results: the objective card, the
-  controls on Tab, the top bar, prompts, the end card.⟧
-- **Feedback for refused actions** (from the code; ⟦TO FILL: confirm in the smoke test⟧): a full hotbar says
+- **Readable goals, controls, state and end states** (walk-through of the release candidate, seed 42: a test
+  script moved the host's player in a window and we checked the screenshots): the objective and controls card is
+  on screen when the heist starts, stays until the first movement key, and goes 4 s later; holding Tab brings it
+  back. The top bar shows the timer, the book ("Artifact: locked in the vault"), the haul, the alert state
+  ("Quiet") and "Hold Tab: controls". Under a minute the timer turns gold and grows, with "1 minute left. The
+  museum opens soon." Picking up the jammer shows its card ("Picked up: Signal Jammer", how to fire it, 2
+  charges); the hotbar shows it at 2/2, then 1/2 once fired, with its keys under the bar. Both end cards
+  appeared: "HEIST COMPLETE!" and "BUSTED" (title, due date, fine, book, haul and the reason, with a "Privileges
+  revoked" stamp), each with Restart and Quit. Not captured: the E prompt on the jammer.
+- **Feedback for refused actions** (from the code; the walk-through showed "Locked. A crowbar would open it"
+  under the crosshair on a shut case, and the others weren't tried): a full hotbar says
   "Hotbar full: drop something [G]"; the jammer says "Jammer empty", "Nothing to jam here: the jammer shuts down laser grids" (under the
   crosshair since PR #91; it was a small line in a corner, and P7 thought nothing happened) or "You don't have
   the jammer"; carrying the book dims the hotbar with "Both hands on the book"; a taken closet says "Someone's
   already in there". A shut display case used to say nothing without the crowbar in hand. Now it says
   "Pick the crowbar [n] to pry it open" or "Locked. A crowbar would open it". Pickups name what they are
   ("Press E to take: Signal Jammer"; the book: "… (both hands)") instead of "Press E to interact".
-- **Cues that rely only on colour or sound, and their second cue** (from the code; ⟦TO FILL: confirm in the
-  smoke test⟧): plate gems change brightness and size as well as red → green; the fuse box lamp brightens and
+- **Cues that rely only on colour or sound, and their second cue** (from the code; the walk-through showed
+  "She's coming…" and the timer under 1:00, and the others weren't tried): plate gems change brightness and size as well as red → green; the fuse box lamp brightens and
   its lever swings down; a bell or a broken case shows "She's coming…"; a chase shows "ALERT!"; the grid going
   back on shows "The laser grid is back online"; tripping the grid now shows "Laser alarm tripped!" (it was
   sound and a flash only); while a fuse box is held, the Hall of Arms shows "Laser grid: power cut"; in a
@@ -218,8 +238,10 @@ the noise radii, and the librarian's chase speed (4.5 m/s, between sneaking at 2
   card for 8 s with its name and how to use it, once per heist (P7, P8 asked for a pop-up on pick-up).
 - **Hint bubbles wait to be read:** the jammer's and the crowbar's bubbles no longer time out unread (P5: "it
   went too fast"). They stay until read or picked up, fade if you walk away, and come back when you return.
-- **Intentional omissions:** ⟦TO FILL⟧ (the staff no longer reuse the player body: they have their own
-  security-guard model since PR #81).
+- **Intentional omissions:** as planned in section 1: no grappling, no rooms beyond the four, no matchmaking or
+  lobby screen (the client joins by IP), no daytime mode, and no hold-to-throw strength. Sneaking only slows you
+  down: it doesn't change how fast the guards notice you (README, known limitations). (The staff no longer reuse
+  the player body: they have their own security-guard model since PR #81.)
 
 ## 9. Verification and performance
 
@@ -229,27 +251,56 @@ All checks, with the build, setup and result, are in the **release verification 
 | Check | Result |
 |---|---|
 | Smoke test (launch → full heist → end → Restart → Restart → Exit), from host and client | ⟦TO FILL⟧ |
-| Two consecutive restarts with items held (restart check: reset rules and host/client MATCH) | ⟦TO FILL⟧ |
-| Edge case(s): ⟦e.g. both players press Restart at once; the timer hits 0 during delivery⟧ | ⟦TO FILL⟧ |
-| Guard path check on the release build | ⟦TO FILL⟧ |
+| Two consecutive restarts with items held (restart check: reset rules and host/client MATCH) | **Pass** (test script, two instances on one PC): restarts by the client, the host and both at once, with items held, then two more; 12/12 and MATCH (44 fields) on both peers in all six runs. It found one bug, a script error when restarting with someone on a vault plate: fixed, re-run with 0 errors. |
+| Edge cases (test script): both press Restart at once; the timer hits 0 in the frame the book reaches the van; a catch in that frame; keys during the getaway | **Pass:** one restart, not two. Timer 0 at the van: a win ("Donation withdrawn."), one end state, the same on both. Catch at the van: a loss, one end state, the same on both. During the getaway, movement, jump, sneak, interact, throw, drop, slot keys and a mouse turn moved the client 0.00 m and the win held; Restart worked after it. Not run: the host closing the window during the getaway. |
+| Guard path check on the release build | **Seed 42: 0 problems** (62 paths). **Seed 2: 2 problems, at the start only**, both the Twin Archives gate the librarian crosses by her wicket: a limit of the tool (section 2), 0 with the exception honoured. Patrol soak, 120 s each: **0 stuck events** on both seeds. |
 | Clean package: unzip into a fresh folder, import with Godot 4.7.2, two instances, play | ⟦TO FILL⟧ |
 
 **Performance.** *Method:* the frame-time logger (F6) measures each frame with the engine's microsecond clock,
 from one frame to the next, over a stated segment. It reports the average, median, 95th and 99th percentile, the
 worst frame, the 1 % low, and the frames over 33.3 ms and 50 ms. Vsync is on, so the average is capped at the
-monitor's refresh rate; the worst frame and the stutter counts matter more. *Segment:* ⟦TO FILL, e.g. plaza →
-vault door, seed 42, three runs⟧.
+monitor's refresh rate; the worst frame and the stutter counts matter more. *Segment:* seed 42, from the van on the plaza (picking up the jammer) through the front door, the Lobby,
+the Hall of Arms (firing the jammer at the grid), the Sculpture Hall and the Security Office to the vault door:
+about 20 s at walking speed, three runs with a restart between. A test script walked the host's player along the
+guards' navmesh path in a 1152×648 window, with a headless client connected. The guards patrolled but were blinded
+so a catch couldn't cut a run short. It ran from the Godot 4.7.2 editor binary (a debug build), so an export
+would be a little faster.
 
 | Machine (OS, CPU, GPU, RAM, graphics level) | Avg ms (fps) | Worst ms | 1 % low fps | Frames > 33 ms |
 |---|---|---|---|---|
-| ⟦TO FILL⟧ | | | | |
+| Windows 11 Pro, Ryzen 7 9700X, **built-in AMD Radeon Graphics** (weak-laptop stand-in), 31 GB, Auto → Low (render scale 0.9), run 1 | 21.08 (47) | 66.2 | 34.8 | 1 |
+| Same, run 2 | 20.69 (48) | 26.5 | 40.2 | 0 |
+| Same, run 3 | 20.66 (48) | 25.3 | 41.5 | 0 |
+| Same PC, **NVIDIA GeForce RTX 5070**, Auto → High, run 1 | 5.62 (178) | 11.2 | 111.8 | 0 |
+| Same, run 2 | 5.81 (172) | 19.5 | 78.5 | 0 |
+| Same, run 3 | 5.96 (168) | 11.8 | 99.0 | 0 |
 
-⟦TO FILL: any visible stutter and where.⟧
+The monitor runs at 180 Hz, so the RTX 5070 runs sit at the vsync cap. On the built-in GPU, Windows copies each
+frame to the monitor on the RTX card, which a laptop with only that GPU doesn't do. *Stutter:* the runs were
+scripted, so this comes from the frame times, not from watching. The one frame over 33 ms (66 ms, built-in GPU,
+run 1) came 10.3 s in, the moment the jammer first fired that session; runs 2 and 3 fire it at the same spot
+with no spike, so it's most likely a one-time first use of its effect. Nothing else went over 27 ms.
 
 ## 10. Reflection
 
-⟦TO FILL: what worked in the final design, what the testing changed, and the remaining limitations and known
-issues (they match the README's known issues).⟧
+**What worked.** The co-op vault and the librarian carry the heist. All four Round 1 pairs were caught on their
+first attempt and won on their second, and the testers who answered could say why they were caught, which is the
+"understand why" in our intended experience. The restart check turned the HW #4 restart and sync feedback into
+something we test on every run, not only by eye: 12 reset rules and a 44-field match, on both peers.
+
+**What the testing changed.** Round 1 showed a free way past the grid and a jammer nobody needed, so the switches
+became hidden fuse boxes and the grid re-arms; in Round 2 the jammer was spent at the grid. Testers read the
+plinths as places for the heels, so they got shoe prints. The controls card now waits for the first move. P6–P8
+added the crosshair, easier pick-ups, the camera clamp and the pick-up card. Round 2 found two chase bugs (the
+corner and the doorway arch) that the path check couldn't see, because it only sweeps planned patrols; we
+fixed them and checked them with a simulated chase.
+
+**Remaining limitations and known issues** (as in the README): Round 2 is one returning tester who remembered
+the vault and didn't read the card, so the shoe prints and the waiting card aren't shown to work. The PR #96
+chase fixes have been checked in simulation but not played by hand. The path check reports 2 problems on seed 2
+that come from the tool, not the game (section 2). A weak GPU runs the game at about 48 fps on Low, with one
+66 ms hitch when the jammer first fired. Sneaking doesn't change how fast guards notice you, and players join by
+IP with no lobby.
 
 ---
 
@@ -259,5 +310,55 @@ issues (they match the README's known issues).⟧
   the debrief answers.
 - **B. Release verification log:** `hw5_release_verification.md`.
 - **C. Tool output:** the relevant lines of `path_check.txt`, `run_checks_host.txt` and `run_checks_client.txt`,
-  `guard_stuck.csv` and `perf_summary.csv`. ⟦TO FILL: paste them from the release build.⟧
+  `guard_stuck.csv` and `perf_summary.csv`, from the release candidate (section 9), 2026-12-11.
+
+  `path_check.txt` (`-- --path-check=42,2 --patrol-soak=120`), summary and problems:
+  ```
+  seed 42 (pool rooms laser_corridor_room > sculpture_hall_room > security_office_room): 0 problems at the start, 0 on the way back, 62 paths
+  seed 42: patrol soak 120 s, no players: 0 stuck events (longest 0.0 s)
+  seed 2 (pool rooms twin_archives_room > security_office_room > sculpture_hall_room): 2 problems at the start, 0 on the way back, 62 paths
+  seed 2: patrol soak 120 s, no players: 0 stuck events (longest 0.0 s)
+  PROBLEM   librarian: start to point 1: a guard's body doesn't fit past twin_archives_room_2/ExitGate/Leaf/Body at (-0.0, -12.3)
+  PROBLEM   librarian: point 4 to 5 (twin_archives_room to security_office_room): a guard's body doesn't fit past twin_archives_room_2/ExitGate/Leaf/Body at (-0.0, -11.2)
+  librarian walked 187 m: entrance_room 6 s, laser_corridor_room 16 s, sculpture_hall_room 17 s, security_office_room 16 s, vault_room 62 s
+  librarian walked 187 m: entrance_room 6 s, twin_archives_room 16 s, security_office_room 16 s, sculpture_hall_room 17 s, vault_room 62 s
+  ```
+  `run_checks_host.txt` and `run_checks_client.txt`, the sync lines of all six runs (the restarts in rows 3.1–3.3
+  of the verification log are runs 1→2, 2→3 and 3→4), and the client's full check of run 2:
+  ```
+  host  run 1 sync with the client: MATCH (44 fields)     client  run 1 sync with the host: MATCH (44 fields)
+  host  run 2 sync with the client: MATCH (44 fields)     client  run 2 sync with the host: MATCH (44 fields)
+  host  run 3 sync with the client: MATCH (44 fields)     client  run 3 sync with the host: MATCH (44 fields)
+  host  run 4 sync with the client: MATCH (44 fields)     client  run 4 sync with the host: MATCH (44 fields)
+  host  run 5 sync with the client: MATCH (44 fields)     client  run 5 sync with the host: MATCH (44 fields)
+  host  run 6 sync with the client: MATCH (44 fields)     client  run 6 sync with the host: MATCH (44 fields)
+
+  === 2026-12-11 03:36:30  client  run 2
+    rooms: entrance_room_2 > laser_corridor_room_2 > sculpture_hall_room_2 > security_office_room_2 > vault_room_2
+    reset checks: 12/12 pass
+      PASS  nobody carries an item (every hotbar empty)
+      PASS  every player has hotbar slot 1 picked
+      PASS  one jammer, with 2 charges: 1 jammers, charges 2
+      PASS  one crowbar: 1 crowbars
+      PASS  the haul is $0: $0
+      PASS  no loot pocketed
+      PASS  no display case broken
+      PASS  the book is locked in the vault: LOCKED, holder 0
+      PASS  exit gates as at the start (shut unless always open)
+      PASS  the vault door is shut
+      PASS  no alert
+      PASS  the timer restarted: 4:28 left of 4:30
+  ```
+  `guard_stuck.csv`: not written, because there were no stuck events in either soak.
+
+  `perf_summary.csv` (selected columns):
+  ```
+  gpu,graphics_level,window,render_scale,vsync,seconds,frames,avg_ms,avg_fps,median_ms,p99_ms,worst_ms,one_percent_low_fps,frames_over_33ms,frames_over_50ms
+  AMD Radeon(TM) Graphics,Low,1152x648,0.90,on,20.2,956,21.08,47.4,21.57,24.27,66.17,34.8,1,1
+  AMD Radeon(TM) Graphics,Low,1152x648,0.90,on,20.1,974,20.69,48.3,21.26,24.04,26.49,40.2,0,0
+  AMD Radeon(TM) Graphics,Low,1152x648,0.90,on,20.1,975,20.66,48.4,21.28,23.71,25.32,41.5,0,0
+  NVIDIA GeForce RTX 5070,High,1152x648,1.00,on,20.2,3590,5.62,178.0,5.55,7.98,11.17,111.8,0,0
+  NVIDIA GeForce RTX 5070,High,1152x648,1.00,on,20.2,3472,5.81,172.0,5.61,11.60,19.51,78.5,0,0
+  NVIDIA GeForce RTX 5070,High,1152x648,1.00,on,20.2,3392,5.96,167.9,5.78,9.53,11.79,99.0,0,0
+  ```
 - **D. Verification tools:** `hw5_verification_tools.md` (what each tool checks and how).
