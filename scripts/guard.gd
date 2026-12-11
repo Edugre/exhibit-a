@@ -178,8 +178,9 @@ func _patrol(delta: float) -> void:
 		_next_reachable_waypoint()
 
 
-## Moves on to the next patrol point she can walk to. A shut gate cuts the librarian's route (its doorway
-## link is off), so the points behind it are skipped until it opens, and she turns back at the gate.
+## Moves on to the next patrol point she can walk to. A shut gate cuts a staff guard's way (its doorway
+## link is off for her), so the points behind it are skipped until it opens, and she turns back at the
+## gate. The librarian has a key to every gate's wicket (RoomGate.librarian_wicket), so hers stay open.
 func _next_reachable_waypoint() -> void:
 	for i in _waypoints.size():
 		_waypoint_index = (_waypoint_index + 1) % _waypoints.size()
@@ -189,7 +190,8 @@ func _next_reachable_waypoint() -> void:
 
 
 func _can_reach(point: Vector3) -> bool:
-	var path := NavigationServer3D.map_get_path(agent.get_navigation_map(), global_position, point, true)
+	var path := NavigationServer3D.map_get_path(agent.get_navigation_map(), global_position, point, true,
+		agent.navigation_layers)
 	return not path.is_empty() and path[path.size() - 1].distance_to(point) <= REACH_SLACK
 
 

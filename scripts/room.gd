@@ -39,6 +39,12 @@ const MAX_HALF_WIDTH := 8.0
 ## `jam(seconds: float) -> void`. The gadget finds them through the group.
 const JAMMABLE_GROUP := &"jammable"
 
+## Navigation layers. Every navmesh and link is on the default layer; the librarian's agent also walks
+## LIBRARIAN_NAV_LAYER (boss.gd). A shut gate with her wicket (RoomGate.librarian_wicket) leaves its
+## doorway link on that layer alone, so she crosses and her staff and the players' gate stays shut.
+const DEFAULT_NAV_LAYER := 1
+const LIBRARIAN_NAV_LAYER := 2
+
 ## Bake the navmesh on load. Turn it off only for a room whose navmesh you baked by hand.
 @export var bake_on_ready := true
 
@@ -46,6 +52,9 @@ const JAMMABLE_GROUP := &"jammable"
 @onready var exit: Marker3D = get_node_or_null(^"Exit")
 @onready var nav_region: NavigationRegion3D = $NavigationRegion3D
 @onready var entry_link: NavigationLink3D = get_node_or_null(^"EntryLink")
+
+## False while a shut gate stands in this room's Entry doorway (the librarian may still pass it).
+var entry_open := true
 
 
 func _ready() -> void:
@@ -128,18 +137,22 @@ func _csg_built() -> bool:
 ## Gates are outside the navmesh, and the EntryLink runs straight through the previous room's ExitGate.
 ## So a shut gate turns the link off: guards then can't plan a path through it, and don't walk into it
 ## and stand there (the librarian used to wait at the Twin Archives gate until the plates were solved).
+## The librarian is the exception: she has a key to the gate's wicket, so for her the link stays on.
 ## Rooms are spawned front to back, so the gate before this one already exists; later changes come
 ## from RoomGate._apply. Runs on every peer; only the host's guards use it.
 func _match_gate_at_entry() -> void:
 	for gate: RoomGate in get_tree().get_nodes_in_group("room_gates"):
 		if gate.is_current() and gate.stands_at(entry.global_position):
-			set_entry_open(gate.is_open)
+			set_entry_open(gate.is_open, gate.librarian_wicket)
 			return
 
 
-func set_entry_open(open: bool) -> void:
+## `librarian_passes`: the gate has her wicket, so while it's shut the link stays on for her alone.
+func set_entry_open(open: bool, librarian_passes := false) -> void:
+	entry_open = open
 	if entry_link:
-		entry_link.enabled = open
+		entry_link.enabled = open or librarian_passes
+		entry_link.navigation_layers = (DEFAULT_NAV_LAYER | LIBRARIAN_NAV_LAYER) if open else LIBRARIAN_NAV_LAYER
 
 
 ## True if `point` (world space) is in this room: between its Entry and its Exit (or its back wall, for

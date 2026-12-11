@@ -7,9 +7,31 @@ albedo_color = Color(0.32, 0.3, 0.29, 1)
 metallic = 0.6
 roughness = 0.45
 
-[sub_resource type="BoxMesh" id="BoxMesh_leaf"]
+[sub_resource type="BoxMesh" id="BoxMesh_leaf_side"]
 material = SubResource("StandardMaterial3D_leaf")
-size = Vector3(3, 4, 0.3)
+size = Vector3(1, 4, 0.3)
+
+[sub_resource type="BoxMesh" id="BoxMesh_leaf_top"]
+material = SubResource("StandardMaterial3D_leaf")
+size = Vector3(1, 1.7, 0.3)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_wicket"]
+albedo_color = Color(0.22, 0.2, 0.19, 1)
+metallic = 0.6
+roughness = 0.55
+
+[sub_resource type="BoxMesh" id="BoxMesh_wicket"]
+material = SubResource("StandardMaterial3D_wicket")
+size = Vector3(0.98, 2.28, 0.14)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_keyhole"]
+albedo_color = Color(0.72, 0.56, 0.28, 1)
+metallic = 0.9
+roughness = 0.3
+
+[sub_resource type="BoxMesh" id="BoxMesh_keyhole"]
+material = SubResource("StandardMaterial3D_keyhole")
+size = Vector3(0.08, 0.14, 0.2)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_leaf"]
 size = Vector3(3, 4, 0.3)
@@ -18,15 +40,38 @@ size = Vector3(3, 4, 0.3)
 properties/0/path = NodePath(".:is_open")
 properties/0/spawn = true
 properties/0/replication_mode = 2
+properties/1/path = NodePath(".:wicket_swing")
+properties/1/spawn = true
+properties/1/replication_mode = 2
 
 [node name="RoomGate" type="Node3D"]
 script = ExtResource("1_gate")
 
 [node name="Leaf" type="Node3D" parent="."]
 
-[node name="Mesh" type="MeshInstance3D" parent="Leaf"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-mesh = SubResource("BoxMesh_leaf")
+[node name="MeshLeft" type="MeshInstance3D" parent="Leaf"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 2, 0)
+mesh = SubResource("BoxMesh_leaf_side")
+
+[node name="MeshRight" type="MeshInstance3D" parent="Leaf"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 2, 0)
+mesh = SubResource("BoxMesh_leaf_side")
+
+[node name="MeshTop" type="MeshInstance3D" parent="Leaf"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.15, 0)
+mesh = SubResource("BoxMesh_leaf_top")
+
+[node name="Wicket" type="Node3D" parent="Leaf"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 0, 0)
+editor_description = "The librarian's door (scripts/room_gate.gd). Hinged on its left edge; no collision of its own, the leaf's box covers it."
+
+[node name="Panel" type="MeshInstance3D" parent="Leaf/Wicket"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 1.15, 0)
+mesh = SubResource("BoxMesh_wicket")
+
+[node name="Lock" type="MeshInstance3D" parent="Leaf/Wicket"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.86, 1.1, 0)
+mesh = SubResource("BoxMesh_keyhole")
 
 [node name="Body" type="StaticBody3D" parent="Leaf"]
 

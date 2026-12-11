@@ -195,7 +195,7 @@ func _jobs(rooms: Array[Room]) -> Array[Dictionary]:
 			if i + 1 < rooms.size():
 				var next := rooms[i + 1]
 				var next_in := next.global_transform * Vector3(0.0, 0.0, -ROUTE_INSET)
-				var shut := next.entry_link != null and not next.entry_link.enabled
+				var shut := not next.entry_open
 				jobs.append(_job("%s to %s doorway" % [label, DebugTools.room_label(next)], exit_in, next_in,
 					"the exit gate is shut" if shut else ""))
 		for child in room.get_children():
@@ -213,8 +213,9 @@ func _add_loop(jobs: Array[Dictionary], rooms: Array[Room], who: String, guard: 
 	var points: Array[Vector3] = guard._waypoints
 	if points.is_empty():
 		return
+	var layers := guard.agent.navigation_layers
 	jobs.append(_job("%s: start to point 1" % who, guard._start_transform.origin, points[0],
-		_gate_between(rooms, guard._start_transform.origin, points[0])))
+		_gate_between(rooms, guard._start_transform.origin, points[0], layers), layers))
 	var seen := {}
 	for k in points.size():
 		var a := points[k]
@@ -227,15 +228,17 @@ func _add_loop(jobs: Array[Dictionary], rooms: Array[Room], who: String, guard: 
 			seen[str(ends)] = true
 		var where := "%s to %s" % [DebugTools.room_at(get_tree(), a), DebugTools.room_at(get_tree(), b)]
 		jobs.append(_job("%s: point %d to %d (%s)" % [who, k + 1, (k + 1) % points.size() + 1, where], a, b,
-			_gate_between(rooms, a, b)))
+			_gate_between(rooms, a, b, layers), layers))
 
 
-func _job(what: String, from: Vector3, to: Vector3, blocked_ok: String) -> Dictionary:
-	return {"what": what, "from": from, "to": to, "blocked_ok": blocked_ok}
+func _job(what: String, from: Vector3, to: Vector3, blocked_ok: String,
+		layers := Room.DEFAULT_NAV_LAYER) -> Dictionary:
+	return {"what": what, "from": from, "to": to, "blocked_ok": blocked_ok, "layers": layers}
 
 
-## Why a path from a to b may be blocked on purpose: a shut gate in a doorway between their rooms.
-func _gate_between(rooms: Array[Room], a: Vector3, b: Vector3) -> String:
+## Why a path from a to b may be blocked on purpose: a shut gate in a doorway between their rooms that
+## this guard (her navigation `layers`) has no way through. The librarian's wicket links don't count.
+func _gate_between(rooms: Array[Room], a: Vector3, b: Vector3, layers: int) -> String:
 	var ia := -1
 	var ib := -1
 	for i in rooms.size():
@@ -247,7 +250,7 @@ func _gate_between(rooms: Array[Room], a: Vector3, b: Vector3) -> String:
 		return ""
 	for j in range(mini(ia, ib) + 1, maxi(ia, ib) + 1):
 		var link := rooms[j].entry_link
-		if link != null and not link.enabled:
+		if link != null and (not link.enabled or (link.navigation_layers & layers) == 0):
 			return "the %s exit gate is shut" % DebugTools.room_label(rooms[j - 1])
 	return ""
 
@@ -256,7 +259,7 @@ func _gate_between(rooms: Array[Room], a: Vector3, b: Vector3) -> String:
 func _check(map: RID, space: PhysicsDirectSpaceState3D, job: Dictionary) -> Dictionary:
 	var from: Vector3 = job.from
 	var to: Vector3 = job.to
-	var path := NavigationServer3D.map_get_path(map, from, to, true)
+	var path := NavigationServer3D.map_get_path(map, from, to, true, job.layers)
 	if path.is_empty():
 		return _blocked(job, "no path at all")
 	if path[0].distance_to(from) > Guard.REACH_SLACK:
