@@ -1,7 +1,7 @@
 # Exhibit A: HW #5 final design and testing report
 
 **Team:** Eduardo Goncalvez (6526311), Alex Waisman (6529880), Jonathan Serrano (6524435)
-**Builds:** baseline `hw5-baseline` = `934f6c7` (2026-12-01) · revised `hw5-revised` = `49a2046` (2026-12-10) · release `hw5-final` = ⟦TO FILL⟧.
+**Builds:** baseline `hw5-baseline` = `934f6c7` (2026-12-01) · revised `hw5-revised` = `451a781` (2026-12-10) · release `hw5-final` = ⟦TO FILL⟧.
 Godot 4.7.2 stable (Standard, GDScript), Windows 11.
 **Continuity:** the same approved concept (two-player online co-op museum heist), team and technology path
 (Godot 4.7.2, GDScript, host-authoritative ENet) as HW #3 and HW #4.
@@ -54,7 +54,7 @@ that persisted after a restart and for guard pathing defects. It asked for three
 
 ⟦TO FILL: team confirms both questions (kit §1).⟧
 
-- **Build:** Round 1 on `hw5-baseline` (`934f6c7`); Round 2 on `hw5-revised` (`49a2046`). Every log row records the tag
+- **Build:** Round 1 on `hw5-baseline` (`934f6c7`); Round 2 on `hw5-revised` (`451a781`). Every log row records the tag
   and the commit.
 - **Task and limit:** the full heist on room seed 42 (Lobby → Hall of Arms (Laser Corridor) → Sculpture Hall
   → Security Office → Gallery + Vault), the book delivered to the van. Each attempt ends at a win, a catch or
@@ -132,7 +132,7 @@ the same task, seed and measures.⟧
 - **Interpretation:** ⟦TO FILL⟧
 - **Limitations:** the returning tester already knows the route and the grid, so faster play alone doesn't show
   that a change worked. Several changes shipped together (section 5 and section 8: the memo, zoom, loot outline,
-  crouch and hiding closets), so Round 2 can't separate their effects; e.g. a faster vault could come from the
+  crouch and hiding closets, plus the librarian's wicket through shut gates, PR #89), so Round 2 can't separate their effects; e.g. a faster vault could come from the
   shoe prints or from the tester remembering it. ⟦TO FILL: partner, sample size, changed conditions, anything off-script.⟧
 
 ## 7. Balance rationale
