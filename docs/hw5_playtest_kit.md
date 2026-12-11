@@ -29,7 +29,7 @@ book out, and should understand why they were caught or why a risk paid off.
 | Round | Tag | Commit | Notes |
 |---|---|---|---|
 | Round 1 (baseline) | `hw5-baseline` | `934f6c7` | The build P4 played. **No code changes until all Round 1 sessions are done.** |
-| Round 2 (revised) | `hw5-revised` | `49a2046` | The baseline plus the revisions in section 2.1 (PRs #86 and #87). Tagged 2026-12-10. |
+| Round 2 (revised) | `hw5-revised` | `451a781` | The baseline plus the revisions in section 2.1 (PRs #86, #87 and #89). Tagged 2026-12-10. |
 
 ### 2.1 What changed for Round 2
 
@@ -47,6 +47,7 @@ What a facilitator needs to know to watch for it. **Don't tell testers any of th
 | **Sneak crouches** | Ctrl lowers the view and crouches the body. | P5: sneaking didn't look like crouching. |
 | **Hint bubbles wait to be read** | The jammer's and crowbar's bubbles (they're in the van now, not on the ticket desk) stay until read or picked up, and come back if you walk off and return. | P5: the pop-up went too fast to read. |
 | **Clearer prompts** | Pickups name themselves ("Press E to take: Signal Jammer"). A shut case says you need the crowbar. Tripping the grid shows "Laser alarm tripped!". | Audit findings B1, C1, A5. |
+| **The librarian's wicket** | Each puzzle gate has a small locked door in it. While the gate is shut, the librarian lets herself through it (it swings open); players and night staff still can't pass. | Team change after Round 1 (PR #89), not from tester evidence. |
 | **Hiding closets** | One tall louvred closet per room. E to get in, E to get out. The librarian can't see you inside, but if she's right behind you she pulls you out. | P5 asked for somewhere to hide during a chase. |
 
 Several of these ship together, so Round 2 can't separate their effects. Say so in the report.
