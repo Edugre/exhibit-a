@@ -9,8 +9,8 @@ Godot 4.7.2 stable (Standard, GDScript), Windows 11.
 > **Draft status (delete this box before submitting).** Every ⟦TO FILL⟧ is either a team decision or a result
 > that doesn't exist yet. Fill it only from real sessions and real checks. The brief doesn't accept invented testers or
 > observations. Filled already: the intended experience, all five Round 1 testers (P4–P8, four sessions), what the HW #4 fixes
-> changed, the guard path-check results, and the revisions as built (section 5; their Round 2 results are not
-> in yet). Sources: `hw5_playtest_log.csv`, `hw5_playtest_kit.md`,
+> changed, the guard path-check results, the revisions as built (section 5), and Round 2 with P5 returning
+> (section 6). Sources: `hw5_playtest_log.csv`, `hw5_playtest_kit.md`,
 > `hw5_verification_tools.md`, `hw5_release_verification.md`.
 
 ---
@@ -111,37 +111,59 @@ revisions are the first three rows. The rest shipped in the same build from the 
 
 | Problem / session evidence | Change / expected effect (area, file, build) | Retest / interpretation |
 |---|---|---|
-| **Balance.** P4 and P5 crossed on the free floor switches (20 s and 88 s, 0 alarms) and finished with 2/2 charges. A saved charge had no use: the grid stayed off after the book was taken. | **The grid's switches became hidden fuse boxes, and the grid re-arms for the way out.** Each switch is a small box low on the right-hand wall behind a crate (`grid_panel.gd`, `laser_corridor_room.tscn`). Holding E keeps the grid off only while held, so the two-player relay stays. The grid now stays armed after the book is taken, with a notice to both players (`laser_corridor.gd`). One clue to the boxes: a facilities memo in the Lobby. *Expected:* most pairs fire the jammer at the grid on the way in or out, and pairs that find a box spend real time on it. | ⟦Round 2: unaided jammer use, charges after the grid and at the end, way-out method, whether a box was found.⟧ |
-| **Usability.** 2 of 2 needed a hint about the vault plates. P5 read the plinths as places for the Heel of Achilles: "Why would you give me 2 throwables when there are 2 pedestals?" (paraphrase). | **Vault plinths read as standing spots.** Dusty shoe prints on both plinth tops (`vault_room.tscn`, `make_footprints.py`), and the heels never spawn in the vault gallery (`throwable_plan.gd`, `museum_layout.gd`). *Expected:* the plates are found without a hint, and nobody tries to place an item on them. | ⟦Round 2: vault time G − V, hints about the vault, what they tried first.⟧ |
-| **Third (onboarding).** P5 read the controls card at the start but "it passed too fast to read all of it" and never held Tab. | **The controls card stays until the player first moves**, then 4 s more, and the top bar says "Hold Tab: controls" (`hud.gd`). *Expected:* testers read the whole card at the start. | ⟦Round 2: read the card / held Tab.⟧ |
+| **Balance.** P4 and P5 crossed on the free floor switches (20 s and 88 s, 0 alarms) and finished with 2/2 charges. A saved charge had no use: the grid stayed off after the book was taken. | **The grid's switches became hidden fuse boxes, and the grid re-arms for the way out.** Each switch is a small box low on the right-hand wall behind a crate (`grid_panel.gd`, `laser_corridor_room.tscn`). Holding E keeps the grid off only while held, so the two-player relay stays. The grid now stays armed after the book is taken, with a notice to both players (`laser_corridor.gd`). One clue to the boxes: a facilities memo in the Lobby. *Expected:* most pairs fire the jammer at the grid on the way in or out, and pairs that find a box spend real time on it. | **Round 2 (P5, returning):** fired the jammer at the grid on the way in with no hint (Round 1: plates, never fired); 25 s, 0 alarms, 1/2 left. Didn't notice the fuse boxes, though she read the memo. On the way out, chased by the librarian, she ran through the re-armed grid (alarm) and kept 1/2 to the end. **Partly as expected:** the jammer now gets used, but the saved charge wasn't spent on the exit (section 7). |
+| **Usability.** 2 of 2 needed a hint about the vault plates. P5 read the plinths as places for the Heel of Achilles: "Why would you give me 2 throwables when there are 2 pedestals?" (paraphrase). | **Vault plinths read as standing spots.** Dusty shoe prints on both plinth tops (`vault_room.tscn`, `make_footprints.py`), and the heels never spawn in the vault gallery (`throwable_plan.gd`, `museum_layout.gd`). *Expected:* the plates are found without a hint, and nobody tries to place an item on them. | **Round 2 (P5):** vault open in 11 s (G 3:18 − V 3:07), 0 hints (Round 1: not opened on the scored attempt; 8 s on attempt 2, after a hint). She said she remembered the puzzle, so this doesn't show the shoe prints worked. **Not shown either way.** |
+| **Third (onboarding).** P5 read the controls card at the start but "it passed too fast to read all of it" and never held Tab. | **The controls card stays until the player first moves**, then 4 s more, and the top bar says "Hold Tab: controls" (`hud.gd`). *Expected:* testers read the whole card at the start. | **Round 2 (P5):** didn't read the card at all this time and never held Tab. **Untested** with her: she already knew the controls. |
 | HW #4 technical: the Sculpture Hall pathing (path check, 14 problems per seed). In Round 1, P6 saw the librarian stuck there on the baseline. | Bench and sign moved out of the guards' way (`sculpture_hall_room.tscn`, PR #74). | Path check: 0 problems on 8 seeds; the librarian reaches every room in the soak. ⟦TO FILL: whether Round 2 players were chased through the hall, and the stuck log.⟧ |
 
 When several changes ship together, the Round 2 comparison can't separate their effects. Say so in section 6.
 
 ## 6. Round 2 retest (revised build, `hw5-revised`)
 
-⟦TO FILL: at least one Round 1 tester returns. Retest at least two revisions, including the balance change, with
-the same task, seed and measures.⟧
+P5 returned (session S8, 2026-12-10), with the same partner (Eduardo, a teammate), task, seed 42 and measures as
+her Round 1 session (S5). Attempt 1 ended in the Lobby before the Hall of Arms: the librarian pinned the pair in a
+corner they couldn't leave except by being caught (a bug, below). So attempt 2 is scored, by the usual rule (the
+first attempt that reaches the Hall of Arms). No hints on either attempt, and no neutral prompts.
 
-| Measure | Round 1 (same tester) | Round 2 |
+| Measure (scored attempt) | Round 1 (P5, `hw5-baseline`) | Round 2 (P5, `hw5-revised`) |
 |---|---|---|
-| ⟦e.g. jammer charges at the end⟧ | | |
-| ⟦e.g. grid method, seconds, alarms⟧ | | |
-| ⟦e.g. hints about the vault⟧ | | |
+| Grid on the way in: method, seconds, alarms | Floor plates, 88 s, 0 | **Jammer, 25 s** (4:12 − 3:47), 0 |
+| Jammer fired with no hint | No (never fired) | **Yes**, on the way in |
+| Charges after the grid / at the end | 2/2 / 2/2 | 1/2 / 1/2 |
+| Fuse box found | n/a (plates) | No (read the memo with the zoom, never noticed a box) |
+| Way out through the grid | n/a (the grid stayed off) | Ran through the re-armed grid while chased: alarm at 2:45, **1/2 not used** |
+| Vault: G − V, hints | Not opened (caught at 0:25); 8 s on attempt 2 after a hint | **11 s** (3:18 − 3:07), 0 hints |
+| Controls card / Tab | Read part of it / N | Didn't read it / N |
+| Outcome | Caught in the Gallery, 0:25 left | **Won, 2:38 left** (P5 carried the book) |
 
-- **Interpretation:** ⟦TO FILL⟧
+- **Interpretation:**
+  - **Balance:** removing the free plates did what it was meant to on the way in. P5 fired the jammer at the grid without a hint, where in Round 1 she crossed on the plates and never fired. In the debrief (paraphrase): the room's solution "was much more hidden", so the jammer was the better option.
+  - **The exit choice didn't happen:** she kept a charge, but on the way out the librarian was chasing her, and she ran through the live grid instead of stopping to jam it. Q6 (paraphrase): she didn't notice the lasers were on, and jamming them while being chased "wouldn't make any sense". So the re-armed grid cost an alarm, not a charge (section 7).
+  - **Vault:** the 11 s vault doesn't show the shoe prints worked, because she remembered the puzzle.
+  - **Onboarding:** the onboarding change went untested, since she skipped the card.
+  - **Difficulty:** she found the run harder because the librarian now patrols more of the museum (likely the wicket through shut gates, PR #89). She liked the added difficulty, and won with more time left than any Round 1 attempt.
+  - **New problems:**
+    - the librarian can pin players in a Lobby corner;
+    - a crate corner in the Security Office looks like a hiding spot but is too narrow to enter;
+    - the librarian got stuck on a doorway arch on the way out.
+
+    She also didn't know the closets could be used for hiding.
 - **Limitations:** the returning tester already knows the route and the grid, so faster play alone doesn't show
   that a change worked. Several changes shipped together (section 5 and section 8: the memo, zoom, loot outline,
   crouch and hiding closets, plus the librarian's wicket through shut gates, PR #89, the Round 1 polish, PR #91, and the gadget pick-up card, PR #93), so Round 2 can't separate their effects; e.g. a faster vault could come from the
-  shoe prints or from the tester remembering it. ⟦TO FILL: partner, sample size, changed conditions, anything off-script.⟧
+  shoe prints or from the tester remembering it. One returning tester (n = 1), partnered by a teammate. She read the
+  jammer's hint bubble and pick-up card, and remembered the jammer from Round 1, so "fired with no hint" isn't fully
+  unaided. Attempt 1 ended by a bug, so the scored attempt was her second run of the session. Debrief answers are
+  paraphrased from the recording.
 
 ## 7. Balance rationale
 
 **Tradeoffs the game keeps** (each with a consequence the player can see):
 - **Jammer now or later:** two charges per heist. Spend one at the grid on the way in, or save it for the way
   out, now that the grid re-arms once the book is taken. The free alternative is a hidden fuse box: it costs
-  time to find, and one player has to stand holding it while the other crosses. ⟦TO FILL: whether Round 2
-  pairs saved a charge for the exit.⟧
+  time to find, and one player has to stand holding it while the other crosses. In Round 2, P5 saved a charge
+  but didn't use it on the exit: chased by the librarian, running through the grid (an alarm) beat stopping to
+  jam it. So under pressure, the exit choice is jam or take the alarm, not jam or wait.
 - **Hide or run:** a closet hides you from the librarian, but if she's right behind you she saw which door it
   was and pulls you out (`guard.gd`, `HIDDEN_GIVE_UP`). The one carrying the book can't hide.
 - **Crack a case or not:** a case holds $1,500–$5,000 (small loot is $150–$500). But breaking one makes noise
