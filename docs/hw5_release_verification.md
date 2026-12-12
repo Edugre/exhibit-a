@@ -21,7 +21,7 @@ recheck). The report's section 9 summarizes this log.
 | Machine A (host) | Windows 11 Pro (build 26300), AMD Ryzen 7 9700X (8 cores, 16 threads), 31 GB RAM. Two GPUs: the CPU's built-in AMD Radeon Graphics (stands in for a weak laptop; Auto picked Low) and an NVIDIA GeForce RTX 5070 (Auto picked High) |
 | Machine B (client) | Second instance on machine A, headless |
 | Network | One PC, two instances (127.0.0.1) |
-| Tested by / date | Alex Waisman, 2026-12-11: test scripts on a copy of the project, no hand play (sections 2–6). Hand play: Jonathan Serrano, 2026-12-11: two instances on one PC from the editor (debug build), seed 42, two sessions: the host carried the book in the first, the client in the second (sections 1, 5.2 and 5.3) |
+| Tested by / date | Alex Waisman, 2026-12-11: test scripts on a copy of the project, no hand play (sections 2–6). Hand play: Jonathan Serrano, 2026-12-11: two instances on one PC from the editor (debug build), seed 42, two sessions: the host carried the book in the first, the client in the second (sections 1, 5.2 and 5.3), and a check of rows 2.4–2.11 |
 
 ---
 
@@ -48,14 +48,14 @@ Seed 42. Play a normal heist, no debug keys.
 | 2.1 | Vault plates | The vault opens only while both plates are pressed. Each plate lights its lamp on the vault door | ☑ (script) | Host on one plate, client on the other: the vault opened, in five runs. Lamps not checked (headless) |
 | 2.2 | The book | Picking it up takes both hands. The top bar shows its state ("locked in the vault", "vault open!", "carried by your partner") on both screens | ☑ (script) | Host and client each carried it in different runs; both peers had the same book state and holder. The top bar not checked (headless) |
 | 2.3 | Drop zone | The book in the van wins. Nothing else does | ☑ (script) | The book carried onto the drop zone: WON, "Donation withdrawn.", on both peers |
-| 2.4 | Laser grid: switches | Holding a switch opens the grid. Walking through the live beams raises the alarm | ☐ | |
-| 2.5 | Laser grid: jammer | One charge jams the grid; the hotbar shows 1/2. At 0 charges: "Jammer empty" and a dud sound | ☐ | Script: one charge fired by the client left 1 on both peers. Fired at the grid in the performance walks (section 6). "Jammer empty" not checked |
-| 2.6 | Crowbar | Prying a case open is loud ("She's coming…") and pays out its prize. Without the crowbar the case doesn't open. **No message found in the code for this:** check what a player sees | ☐ | Script: the host pried a case: broken, prize taken, haul $1,500 on both peers. Without a crowbar, aiming at a shut case shows "Locked. A crowbar would open it" under the crosshair (walk-through screenshot). Prying without the crowbar in hand not tried |
-| 2.7 | Throwables | A thrown Heel or coin makes a noise that draws a nearby guard | ☐ | |
-| 2.8 | Hotbar | Keys 1–4 and the mouse wheel select a slot. A full hotbar refuses a pickup with "Hotbar full: drop something [G]" | ☐ | |
-| 2.9 | Guards | A staff member who sees a player rings her bell, and the librarian comes. The librarian catches a player | ☐ | |
-| 2.10 | HUD consistency | The timer, haul, alert and book state match on both screens all the way through | ☐ | |
-| 2.11 | Collision | No walking through walls, props or shut gates; no getting stuck on the normal path | ☐ | |
+| 2.4 | Laser grid: switches | Holding a switch opens the grid. Walking through the live beams raises the alarm | ☑ | Hand play: holding a fuse box turned the grid off, and crossing then didn't set off the alarm. Walking through the live beams did |
+| 2.5 | Laser grid: jammer | One charge jams the grid; the hotbar shows 1/2. At 0 charges: "Jammer empty" and a dud sound | ☑ | Script: one charge fired by the client left 1 on both peers. Fired at the grid in the performance walks (section 6). Hand play: the hotbar showed 1/2 after one charge, and firing with none left gave "Jammer empty" and the dud sound |
+| 2.6 | Crowbar | Prying a case open is loud ("She's coming…") and pays out its prize. Without the crowbar the case doesn't open. **No message found in the code for this:** check what a player sees | ☑ | Script: the host pried a case: broken, prize taken, haul $1,500 on both peers. Without a crowbar, aiming at a shut case shows "Locked. A crowbar would open it" under the crosshair (walk-through screenshot). Prying without the crowbar in hand not tried. Hand play: "Locked. A crowbar would open it" without the crowbar, and "She's coming…" when the case was pried open |
+| 2.7 | Throwables | A thrown Heel or coin makes a noise that draws a nearby guard | ☑ | Hand play: guards went toward the noise of a thrown item |
+| 2.8 | Hotbar | Keys 1–4 and the mouse wheel select a slot. A full hotbar refuses a pickup with "Hotbar full: drop something [G]" | ☑ | Hand play: keys 1–4 and the wheel switched slots, and a full hotbar refused the pickup with the message |
+| 2.9 | Guards | A staff member who sees a player rings her bell, and the librarian comes. The librarian catches a player | ☑ | Hand play: the guard called the librarian and she came to the location. The catch was seen in the Lobby corner test (5.2) |
+| 2.10 | HUD consistency | The timer, haul, alert and book state match on both screens all the way through | ☑ | Hand play: they matched in both windows |
+| 2.11 | Collision | No walking through walls, props or shut gates; no getting stuck on the normal path | ☑ | Hand play: walls, props and shut gates stopped the player, with no getting stuck |
 
 ## 3. Restarts and sync (HW #4 feedback)
 
