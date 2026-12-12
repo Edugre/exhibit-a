@@ -14,7 +14,7 @@ recheck). The report's section 9 summarizes this log.
 
 | | Value |
 |---|---|
-| Release tag / commit | `hw5-final` / ⟦TO FILL⟧ (`git log -1 --oneline`) |
+| Release tag / commit | `hw5-final` / the commit with that tag (`git log -1 --oneline hw5-final`; `SUBMISSION_BUILD.txt` in the zip gives its ID) |
 | Release candidate checked below | `main` at `ae6131c` plus the `vault_puzzle.gd` fix (branch `hw5/release-fixes`). `hw5-final` should differ from it only in documents |
 | Run from | The Godot 4.7.2 editor binary on a copy of the project (`--path`), so a debug build with the tools on. Headless for the checks; a 1152×648 window for the performance runs |
 | Godot | 4.7.2 stable, Standard edition |
@@ -109,19 +109,19 @@ The full rows, with the machine details, are in `perf_summary.csv`. The monitor 
 
 | # | Check | Result | Notes |
 |---|---|---|---|
-| 7.1 | The zip is named `CAP4052_HW5_Goncalvez_Waisman_Serrano.zip` | ☐ | |
-| 7.2 | No `.godot/`, `.git/`, `.claude/`, exports or other caches inside | ☐ | |
-| 7.3 | Unzip into a fresh folder, open it with Godot 4.7.2 (the first import finishes without errors), and run it following only the README's steps | ☐ | |
-| 7.4 | Two instances (or two PCs): host, join, a full heist, a restart | ☐ | |
-| 7.5 | Checked by a second person, or on a second PC | ☐ | ⟦who / which PC⟧ |
+| 7.1 | The zip is named `CAP4052_HW5_Goncalvez_Waisman_Serrano.zip` | ☑ | Trial zip built from `dde183a` with `--max-side 896`: 46.9 MB. At the default 1024 it was 50.8 MB, over Canvas's 50 MB |
+| 7.2 | No `.godot/`, `.git/`, `.claude/`, exports or other caches inside | ☑ | Trial zip: file list checked, none inside |
+| 7.3 | Unzip into a fresh folder, open it with Godot 4.7.2 (the first import finishes without errors), and run it following only the README's steps | ☑ | Trial zip: the first import (headless, Godot 4.7.2) finished with 0 errors. Then opened from the Project Manager and run in two instances, as in the README (Jonathan Serrano, 2026-12-11) |
+| 7.4 | Two instances (or two PCs): host, join, a full heist, a restart | ☑ (partly) | Trial zip, two instances on one PC (Jonathan Serrano, 2026-12-11): host and join, 12/12 and MATCH at the start, the jammer and the crowbar worked, and the heist ended with the librarian's catch and its animation. Not recorded: a win and a restart from the unzipped copy |
+| 7.5 | Checked by a second person, or on a second PC | not run | |
 
 ## 8. Same build everywhere
 
 | # | Check | Result |
 |---|---|---|
 | 8.1 | The video, README, report and zip all come from `hw5-final` (same commit) | ☐ |
-| 8.2 | The README's tested OS, hardware and engine match section "Build and environment" above | ☐ |
-| 8.3 | The README's known issues match what this log found | ☐ |
+| 8.2 | The README's tested OS, hardware and engine match section "Build and environment" above | ☑ |
+| 8.3 | The README's known issues match what this log found | ☑ |
 | 8.4 | The debug keys F1–F4 (debug builds only) are removed, or documented in the README | ☑ Documented (README, "Debug shortcuts") |
 
 ---

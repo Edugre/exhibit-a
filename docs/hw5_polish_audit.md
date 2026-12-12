@@ -87,7 +87,7 @@ Round 1 runs on `hw5-baseline`, so nothing here changes it. Two options for the 
 - Fix B1 and C1 with the revisions after Round 1, and name them as possible confounds in the Round 2
   limitations.
 
-⟦TEAM CALL: which findings to fix, and when.⟧
+**Outcome:** the status table below lists what was fixed, and when.
 
 ---
 
