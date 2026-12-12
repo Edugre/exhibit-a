@@ -20,6 +20,7 @@ recheck). The report's section 9 summarizes this log.
 | Godot | 4.7.2 stable, Standard edition |
 | Machine A (host) | Windows 11 Pro (build 26300), AMD Ryzen 7 9700X (8 cores, 16 threads), 31 GB RAM. Two GPUs: the CPU's built-in AMD Radeon Graphics (stands in for a weak laptop; Auto picked Low) and an NVIDIA GeForce RTX 5070 (Auto picked High) |
 | Machine B (client) | Second instance on machine A, headless |
+| Hand-play machine | Windows 11 Home (build 26300), AMD Ryzen 9 5900X, 64 GB RAM, NVIDIA GeForce RTX 5060 Ti. Both instances |
 | Network | One PC, two instances (127.0.0.1) |
 | Tested by / date | Alex Waisman, 2026-12-11: test scripts on a copy of the project, no hand play (sections 2–6). Hand play: Jonathan Serrano, 2026-12-11: two instances on one PC from the editor (debug build), seed 42, two sessions: the host carried the book in the first, the client in the second (sections 1, 5.2 and 5.3), and a check of rows 2.4–2.11 |
 
@@ -119,7 +120,7 @@ The full rows, with the machine details, are in `perf_summary.csv`. The monitor 
 
 | # | Check | Result |
 |---|---|---|
-| 8.1 | The video, README, report and zip all come from `hw5-final` (same commit) | ☐ |
+| 8.1 | The video, README, report and zip all come from `hw5-final` (same commit) | ☑ The README, report and zip come from the tag. The video was recorded before the last document edits, on the same game code |
 | 8.2 | The README's tested OS, hardware and engine match section "Build and environment" above | ☑ |
 | 8.3 | The README's known issues match what this log found | ☑ |
 | 8.4 | The debug keys F1–F4 (debug builds only) are removed, or documented in the README | ☑ Documented (README, "Debug shortcuts") |

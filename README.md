@@ -127,7 +127,7 @@ arches in a chase, and the crate pocket in the Security Office is wide enough to
 - No addons, Asset Library plugins, or third-party packages.
 
 ## How to build / run
-**Tested on:** Windows 11, Godot 4.7.2 stable (Standard edition, GDScript), on an AMD Ryzen 7 9700X with 31 GB RAM: an NVIDIA GeForce RTX 5070 (the High level, 168–178 fps at 1152×648, at the 180 Hz vsync cap) and the CPU's built-in AMD Radeon Graphics (Low, about 48 fps). **Entry point:** `scenes/main.tscn`, set as the main scene in `project.godot`, so pressing F5 (or Run Project) starts it.
+**Tested on:** Windows 11, Godot 4.7.2 stable (Standard edition, GDScript), on an AMD Ryzen 7 9700X with 31 GB RAM: an NVIDIA GeForce RTX 5070 (the High level, 168–178 fps at 1152×648, at the 180 Hz vsync cap) and the CPU's built-in AMD Radeon Graphics (Low, about 48 fps). Also hand-played on Windows 11 Home with an AMD Ryzen 9 5900X, 64 GB RAM and an NVIDIA GeForce RTX 5060 Ti (frame rate not measured). **Entry point:** `scenes/main.tscn`, set as the main scene in `project.godot`, so pressing F5 (or Run Project) starts it.
 
 1. Install **Godot 4.7.2 stable (Standard)** from godotengine.org.
 2. Extract the zip file and open `project.godot` from the Godot Project Manager (Import).
@@ -141,6 +141,7 @@ committed files: `python tools/make_submission.py --ref hw5-final --max-side 896
 `CAP4052_HW5_Goncalvez_Waisman_Serrano.zip`, about 47 MB. It reads every file from the tagged release commit, not
 from the working folder, so the zip is exactly that build; `SUBMISSION_BUILD.txt` inside it names the commit.
 Compared with the repository, it:
+- leaves out the Git, editor and coding-agent settings and our internal planning notes, which are on GitHub;
 - leaves out the asset source files (`.blend` files and large images under `source/` folders), but keeps the
   Python scripts that generate the assets;
 - leaves out the textures Godot extracts from `.glb` models, which Godot writes again on the first import;
@@ -336,6 +337,7 @@ Eduardo Goncalvez (PID: 6526311)
 - HW #5 playtesting: the playtest kit and session log, both rounds (P4–P8), and the report (`docs/hw5_playtest_kit.md`, `docs/hw5_playtest_log.csv`, `docs/hw5_report.md`).
 - HW #5 revisions and polish: the hidden fuse boxes and the re-arming grid, the plinths' shoe prints, the waiting controls card, hint bubbles, the settings menu and audio buses, the walk-in van, the staff's security-guard model and the new crowbar, the librarian's jumpscare and chase music, her wicket through shut gates, the Round 1 polish and the gadget pick-up card (PRs #79–#93).
 - HW #5 Round 2 fixes: the librarian's corner standoff and doorway stall, and the Security Office pocket (`guard.gd`, `security_office_room.tscn`; PR #96). The submission script (`tools/make_submission.py`) and the HW #5 handoff.
+- HW #5 gameplay video: Edited the final video.
 
 Alex Waisman (PID: 6529880)
 - Assets: Made all the 3D models and their textures in Blender, with help from Claude through an MCP connection: the player and guard (`assets/characters/`), the book artifact (`assets/artifact/`), the portrait door (`assets/door/`), the statue plinths (`assets/plates/`), the Heel of Achilles throwable (`assets/throwable/`), and the Trojan Van and drop zone (`assets/getaway/`).
