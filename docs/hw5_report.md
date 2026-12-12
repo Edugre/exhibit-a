@@ -1,17 +1,10 @@
 # Exhibit A: HW #5 final design and testing report
 
 **Team:** Eduardo Goncalvez (6526311), Alex Waisman (6529880), Jonathan Serrano (6524435)
-**Builds:** baseline `hw5-baseline` = `934f6c7` (2026-12-01) · revised `hw5-revised` = `4eeef9d` (2026-12-10) · release `hw5-final` = ⟦TO FILL⟧.
+**Builds:** baseline `hw5-baseline` = `934f6c7` (2026-12-01) · revised `hw5-revised` = `4eeef9d` (2026-12-10) · release `hw5-final` = the commit with that tag (`SUBMISSION_BUILD.txt` in the zip gives its ID).
 Godot 4.7.2 stable (Standard, GDScript), Windows 11.
 **Continuity:** the same approved concept (two-player online co-op museum heist), team and technology path
 (Godot 4.7.2, GDScript, host-authoritative ENet) as HW #3 and HW #4.
-
-> **Draft status (delete this box before submitting).** Every ⟦TO FILL⟧ is either a team decision or a result
-> that doesn't exist yet. Fill it only from real sessions and real checks. The brief doesn't accept invented testers or
-> observations. Filled already: the intended experience, all five Round 1 testers (P4–P8, four sessions), what the HW #4 fixes
-> changed, the guard path-check results, the revisions as built (section 5), and Round 2 with P5 returning
-> (section 6). Sources: `hw5_playtest_log.csv`, `hw5_playtest_kit.md`,
-> `hw5_verification_tools.md`, `hw5_release_verification.md`.
 
 ---
 
@@ -254,7 +247,7 @@ All checks, with the build, setup and result, are in the **release verification 
 | Two consecutive restarts with items held (restart check: reset rules and host/client MATCH) | **Pass** (test script, two instances on one PC): restarts by the client, the host and both at once, with items held, then two more; 12/12 and MATCH (44 fields) on both peers in all six runs. It found one bug, a script error when restarting with someone on a vault plate: fixed, re-run with 0 errors. |
 | Edge cases (test script): both press Restart at once; the timer hits 0 in the frame the book reaches the van; a catch in that frame; keys during the getaway | **Pass:** one restart, not two. Timer 0 at the van: a win ("Donation withdrawn."), one end state, the same on both. Catch at the van: a loss, one end state, the same on both. During the getaway, movement, jump, sneak, interact, throw, drop, slot keys and a mouse turn moved the client 0.00 m and the win held; Restart worked after it. Not run: the host closing the window during the getaway. |
 | Guard path check on the release build | **Seed 42: 0 problems** (62 paths). **Seed 2: 2 problems, at the start only**, both the Twin Archives gate the librarian crosses by her wicket: a limit of the tool (section 2), 0 with the exception honoured. Patrol soak, 120 s each: **0 stuck events** on both seeds. |
-| Clean package: unzip into a fresh folder, import with Godot 4.7.2, two instances, play | ⟦TO FILL⟧ |
+| Clean package: unzip into a fresh folder, import with Godot 4.7.2, two instances, play | **Pass** on a trial zip (46.9 MB): the name and contents are right, with no caches inside. Unzipped into a fresh folder, the first import in Godot 4.7.2 gave 0 errors. Played in two instances: host and join, the jammer and the crowbar worked, and the heist ended with the librarian's catch. Not recorded: a win and a restart from the unzipped copy (both pass on the repository project, above). |
 
 **Performance.** *Method:* the frame-time logger (F6) measures each frame with the engine's microsecond clock,
 from one frame to the next, over a stated segment. It reports the average, median, 95th and 99th percentile, the
