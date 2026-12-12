@@ -10,6 +10,8 @@ use the release tag: --ref hw5-final.
 What goes in, and what changes on the way (the repository keeps everything at full size):
   * Every file git tracks at that commit: the Godot project, scripts, scenes, assets, docs and the asset tools.
   * SUBMISSION_BUILD.txt at the top: the commit (and its tags) the ZIP was built from.
+  * Left out: LEAVE_OUT below, the Git/editor/agent settings and the team's internal planning notes, which
+    neither the game nor the README and reports need. They stay on GitHub.
   * Left out: asset *source* files (.blend and the large images under */source/); the Python tools that
     generate assets stay. The full sources are on GitHub.
   * Left out: textures Godot extracts from a .glb on import ("Extract Textures"). They are copies of images
@@ -34,6 +36,12 @@ from PIL import Image
 
 KEEP_IN_SOURCE = {".py", ".md", ".json", ".txt"}
 NO_RESIZE_DIRS = ("ui/",)
+LEAVE_OUT = {
+    ".editorconfig", ".gitattributes", ".gitignore", "CLAUDE.md",
+    "docs/hw4_assets_plan.md", "docs/hw4_rooms_plan.md", "docs/hw4_spec.md",
+    "docs/hw4_submission_checklist.md", "docs/hw4_team_plan.md",
+    "docs/hw5_handoff.md", "docs/hw5_plan.md", "docs/hw5_polish_audit.md",
+}
 LIMIT_MB = 50
 
 
@@ -183,6 +191,9 @@ def main():
     with zipfile.ZipFile(out_path, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
         for f in files:
             path = pathlib.Path(f)
+            if f in LEAVE_OUT:
+                skipped.append(f)
+                continue
             if "/source/" in f and path.suffix.lower() not in KEEP_IN_SOURCE:
                 skipped.append(f)
                 continue
