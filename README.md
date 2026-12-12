@@ -279,7 +279,7 @@ The game picks Low, Medium or High for each computer and steps down by itself if
 - The whole game takes place at night.
 - Bugs found in our HW #4 playtests, and where they stand in HW #5:
   - After a Restart, a player kept the items that were in their hotbar. Fixed: a restart empties every hotbar.
-  - The librarian could get stuck in the library puzzle, and on frames while chasing. Fixed: on the release build the guard path check finds 0 problems on seed 42, and 120 s patrol soaks give 0 stuck events. Round 2 found two chase problems the path check can't see (pinning players in a corner she couldn't reach, and stalling under doorway arches). Both were fixed after it (PR #96) and pass a simulated chase, but haven't been played by hand yet.
+  - The librarian could get stuck in the library puzzle, and on frames while chasing. Fixed: on the release build the guard path check finds 0 problems on seed 42, and 120 s patrol soaks give 0 stuck events. Round 2 found two chase problems the path check can't see (pinning players in a corner she couldn't reach, and stalling under doorway arches). Both were fixed after it (PR #96). They pass a simulated chase, and in hand play on the release build (seed 42) she caught a player hiding in a corner within a couple of seconds and didn't stall in any doorway. The stuck log recorded one 3.1 s stall in that play, outside the rooms, after which she got moving again on her own.
   - The night staff's animations broke when they saw a player. The staff now have their own model with a clip for every state (notice, then aim the flashlight); not seen in the HW #5 sessions.
   - The player model sometimes glitched during the escape. Likely cause: the getaway camera showed your own first-person body, and the van's bay floor goes when it drives off. Both thieves are now hidden during the getaway. Not seen in sessions S5 and S6, where the partner watched for it.
 - The guard path check reports 2 problems on seed 2, at the shut Twin Archives gate. The librarian crosses that gate through her wicket, which the check's sweep doesn't model; with it modelled there are 0, and in a run she crosses it with 0 stuck events.
@@ -362,6 +362,8 @@ Jonathan Serrano (PID: 6524435)
 - HW #4 laser grid: The laser grid the jammer switches off, and the alarm it raises when a player walks through the beams (`laser_grid.gd`, `laser_grid.tscn`).
 - HW #4 Laser Corridor room: The Hall of Arms room around the laser grid, with its switch hand-off (`laser_corridor_room.tscn`, `laser_corridor.gd`).
 - HW #4 playtesting: Watched the Round 1 and Round 2 sessions, logged them, and wrote the report's test method, results, revisions and retest sections from them (`docs/hw4_playtest_log.csv`, `docs/hw4_report.md` sections 5–8).
+- HW #5 release play-test: Hand-played the release build in two instances on seed 42, from the host and the client: the PR #96 fixes (the librarian's corner catch, the Security Office crate gap as a hiding spot, chases through the doorways), two full heists with restarts, and the guard stuck log. Recorded the results (`docs/hw5_release_verification.md` sections 1 and 5, `docs/hw5_report.md` sections 2, 6 and 9, and this README's known limitations).
+- HW #5 gameplay video: Recorded the final gameplay video on the release build, showing the jammer choice, the feedback, the end screen and a restart, and naming the Phase III changes (link at the top of this README).
 
 
 ## GenAI statement

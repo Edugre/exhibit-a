@@ -21,7 +21,7 @@ recheck). The report's section 9 summarizes this log.
 | Machine A (host) | Windows 11 Pro (build 26300), AMD Ryzen 7 9700X (8 cores, 16 threads), 31 GB RAM. Two GPUs: the CPU's built-in AMD Radeon Graphics (stands in for a weak laptop; Auto picked Low) and an NVIDIA GeForce RTX 5070 (Auto picked High) |
 | Machine B (client) | Second instance on machine A, headless |
 | Network | One PC, two instances (127.0.0.1) |
-| Tested by / date | Alex Waisman, 2026-12-11: test scripts on a copy of the project, no hand play (sections 2–6). Hand play: ⟦TO FILL⟧ |
+| Tested by / date | Alex Waisman, 2026-12-11: test scripts on a copy of the project, no hand play (sections 2–6). Hand play: Jonathan Serrano, 2026-12-11: two instances on one PC from the editor (debug build), seed 42, two sessions: the host carried the book in the first, the client in the second (sections 1, 5.2 and 5.3) |
 
 ---
 
@@ -31,15 +31,15 @@ Seed 42. Play a normal heist, no debug keys.
 
 | # | Check | Expected | Host | Client | Notes |
 |---|---|---|---|---|---|
-| 1.1 | Launch | Main menu, with the objective and controls card beside it | ☐ | ☐ | |
-| 1.2 | Host, join | The client joins by IP. Both players spawn by the van, and the timer starts when the second player joins | ☐ | ☐ | |
-| 1.3 | Start of heist | Objective and controls card on screen until you first move, then 4 s more (since 4e2bd35); holding Tab shows it again | ☐ | ☐ | |
-| 1.4 | Full heist | Lobby → three rooms → both vault plates → the book → back out → van | ☐ | ☐ | |
-| 1.5 | Win | Getaway scene, then the end card "HEIST COMPLETE!" with the time and haul | ☐ | ☐ | |
-| 1.6 | Lose | A catch gives "BUSTED" with the reason; so does the timer reaching 0 | ☐ | ☐ | |
-| 1.7 | Restart #1 | A new run starts with no relaunch. Overlay: `reset: 12/12 pass · sync: MATCH` | ☐ | ☐ | |
-| 1.8 | Restart #2 (in a row) | Same as 1.7 | ☐ | ☐ | |
-| 1.9 | Exit | **Quit** on the end card, on the main menu, or "Quit game" in the Esc menu (since 2026-12-08), or closing the window. The client's closing doesn't break the host; the host's closing returns the client to the menu | ☐ | ☐ | |
+| 1.1 | Launch | Main menu, with the objective and controls card beside it | ☑ | ☑ | Two instances from the editor |
+| 1.2 | Host, join | The client joins by IP. Both players spawn by the van, and the timer starts when the second player joins | ☑ | ☑ | Seed 42; the verify log shows the session start with MATCH on both peers |
+| 1.3 | Start of heist | Objective and controls card on screen until you first move, then 4 s more (since 4e2bd35); holding Tab shows it again | ☑ | ☑ | Second session: the card stayed up until the first move, then for a few seconds; holding Tab showed it again |
+| 1.4 | Full heist | Lobby → three rooms → both vault plates → the book → back out → van | ☑ | ☑ | Two sessions on seed 42: in the first the host carried the book, in the second the client did |
+| 1.5 | Win | Getaway scene, then the end card "HEIST COMPLETE!" with the time and haul | ☑ | ☑ | Both heists won: the game ended when the book reached the van |
+| 1.6 | Lose | A catch gives "BUSTED" with the reason; so does the timer reaching 0 | not recorded | not recorded | Caught in the Lobby corner test (5.2), but the end card wasn't noted. Timer reaching 0: not run |
+| 1.7 | Restart #1 | A new run starts with no relaunch. Overlay: `reset: 12/12 pass · sync: MATCH` | ☑ | ☑ | Verify log, 18:09: 12/12 pass, MATCH (44 fields) on both peers |
+| 1.8 | Restart #2 (in a row) | Same as 1.7 | ☑ | ☑ | Verify log, 18:56: 12/12 pass, MATCH (44 fields) on both peers. The second restart of the first session, after more play, not straight after the first. Second session: Restart pressed twice in a row, but the verify log has only one restart entry for it (19:28, 12/12, MATCH) |
+| 1.9 | Exit | **Quit** on the end card, on the main menu, or "Quit game" in the Esc menu (since 2026-12-08), or closing the window. The client's closing doesn't break the host; the host's closing returns the client to the menu | ☑ | ☑ | Both windows closed. Quit from the end card, and what the other window did after the first close: not recorded |
 
 ## 2. Critical actions, rules and state
 
@@ -86,8 +86,8 @@ Paste the matching lines of `run_checks_host.txt` and `run_checks_client.txt` in
 | # | Check | Result | Notes |
 |---|---|---|---|
 | 5.1 | Headless path check on the release commit (`-- --path-check --patrol-soak=120`): 0 problems, and the librarian reaches every room | ☑ | Seed 42: 0 problems (62 paths). Seed 2: 2 problems, both at the shut Twin Archives gate she crosses by her wicket; the sweep ignores her exception for its leaf (report section 2). With it honoured: 0. In the 120 s soaks she visited all five rooms on both seeds |
-| 5.2 | Chased through every doorway, the Twin Archives, the Laser Corridor, the vault frame and the Sculpture Hall: the guards follow without snagging | ☐ | |
-| 5.3 | `guard_stuck.csv` after the sessions above: count and longest | ☐ | Soaks (no players): 0 stuck events on both seeds. After hand play: ⟦TO FILL⟧ |
+| 5.2 | Chased through every doorway, the Twin Archives, the Laser Corridor, the vault frame and the Sculpture Hall: the guards follow without snagging | ☑ (partly) | Hand play, seed 42: chased out of the vault and back through the vault frame, the Sculpture Hall, the Laser Corridor, the Security Office and the Lobby: no stall at a doorway or a wall. Twin Archives: not recorded (no seed 2 run). Also: hidden in a Lobby corner while seen, caught within a couple of seconds; got into the Security Office pocket while chased, and she lost track of the player |
+| 5.3 | `guard_stuck.csv` after the sessions above: count and longest | ☑ | Soaks (no players): 0 stuck events on both seeds. After hand play (two sessions, seed 42): 1 stuck event in the second session (19:26, seed 42): the librarian chasing, outside the rooms at (33.2, 29.3), stuck 3.1 s, then got moving again on her own; not noticed while playing |
 
 ## 6. Performance
 
