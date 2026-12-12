@@ -137,19 +137,19 @@ arches in a chase, and the crate pocket in the Security Office is wide enough to
 
 ### The submission zip
 Canvas takes 50 MB at most, and the repository's assets are far bigger, so the zip is built by a script from the
-committed files: `python tools/make_submission.py --ref hw5-final` (needs Python 3 and Pillow) writes
+committed files: `python tools/make_submission.py --ref hw5-final --max-side 896` (needs Python 3 and Pillow) writes
 `CAP4052_HW5_Goncalvez_Waisman_Serrano.zip`, about 47 MB. It reads every file from the tagged release commit, not
 from the working folder, so the zip is exactly that build; `SUBMISSION_BUILD.txt` inside it names the commit.
 Compared with the repository, it:
 - leaves out the asset source files (`.blend` files and large images under `source/` folders), but keeps the
   Python scripts that generate the assets;
 - leaves out the textures Godot extracts from `.glb` models, which Godot writes again on the first import;
-- scales textures larger than 1024 px down to 1024 (UI images are untouched), and stores the opaque textures
+- scales textures larger than 896 px down to 896 (UI images are untouched), and stores the opaque textures
   inside `.glb` models as JPEG.
 
 So the game in the zip looks a little softer up close than the repository build. The full-resolution project is
 on GitHub: https://github.com/Edugre/exhibit-a. We checked that a fresh import of the zip gives no errors and
-that the game runs.
+that the game runs: we played it in two instances from the unzipped copy until the librarian caught us.
 
 ### Trying a specific run
 **In the game:** before hosting, type a seed (a number, or any word) in the main menu's **Room seed** field. Every run that session, including after a Restart, gets the same rooms in the same order, with the same night staff and loot. Leave it empty for a new run each time. Our playtests all used seed `42`.
